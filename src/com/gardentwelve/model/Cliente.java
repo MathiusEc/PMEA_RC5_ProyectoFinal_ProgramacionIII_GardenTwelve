@@ -1,5 +1,7 @@
 package com.gardentwelve.model;
 
+import com.gardentwelve.util.DateUtils;
+
 public class Cliente {
     /** Attribute declaration */
     private String cedula;
@@ -11,7 +13,7 @@ public class Cliente {
 
     /** Constructors & Destructors */
     public Cliente() {
-        this.fechaRegistro = getCurrentDateTime();
+        this.fechaRegistro = DateUtils.getCurrentDateTime();
     }
 
     public Cliente(String cedula, String nombre, String apellido, String email, String telefono) {
@@ -20,7 +22,7 @@ public class Cliente {
         this.apellido = apellido;
         this.email = email;
         this.telefono = telefono;
-        this.fechaRegistro = getCurrentDateTime();
+        this.fechaRegistro = DateUtils.getCurrentDateTime();
     }
 
     /** Getters & Setters */
@@ -72,10 +74,4 @@ public class Cliente {
         this.fechaRegistro = fechaRegistro;
     }
 
-    /** Specific Methods of Cliente class */
-    private String getCurrentDateTime() {
-        return java.time.LocalDateTime.now().format(
-            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        );
-    }
 }

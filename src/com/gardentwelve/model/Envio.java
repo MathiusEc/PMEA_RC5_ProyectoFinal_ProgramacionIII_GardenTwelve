@@ -1,5 +1,7 @@
 package com.gardentwelve.model;
 
+import com.gardentwelve.util.DateUtils;
+
 public class Envio {
     /** Attribute declaration */
     private String codigoGuia;
@@ -16,7 +18,7 @@ public class Envio {
     public Envio() {
         this.codigoGuia = "GT-" + contadorGuias++;
         this.estado = EstadoEnvio.REGISTRADO;
-        this.fechaCreacion = getCurrentDateTime();
+        this.fechaCreacion = DateUtils.getCurrentDateTime();
     }
 
     public Envio(Cliente cliente, String destino, double peso) {
@@ -25,7 +27,7 @@ public class Envio {
         this.destino = destino;
         this.peso = peso;
         this.estado = EstadoEnvio.REGISTRADO;
-        this.fechaCreacion = getCurrentDateTime();
+        this.fechaCreacion = DateUtils.getCurrentDateTime();
     }
 
     /** Getters & Setters */
@@ -93,10 +95,4 @@ public class Envio {
         this.peso = peso;
     }
 
-    /** Specific Methods of Envio class */
-    private String getCurrentDateTime() {
-        return java.time.LocalDateTime.now().format(
-            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        );
-    }
 }

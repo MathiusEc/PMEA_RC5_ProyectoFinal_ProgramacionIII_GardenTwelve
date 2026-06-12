@@ -1,18 +1,20 @@
 package com.gardentwelve.model;
 
+import com.gardentwelve.util.DateUtils;
+
 public class Repartidor {
     /** Attribute declaration */
     private String cedula;
     private String nombre;
     private String apellido;
     private String licencia;
-    private String estado;       // "Activo", "Suspendido", "Inactivo"
+    private EstadoRepartidor estado;
     private String ultimaActualizacion; // Format: yyyy-MM-dd HH:mm:ss
 
     /** Constructors & Destructors */
     public Repartidor() {
-        this.estado = "Activo";
-        this.ultimaActualizacion = getCurrentDateTime();
+        this.estado = EstadoRepartidor.ACTIVO;
+        this.ultimaActualizacion = DateUtils.getCurrentDateTime();
     }
 
     public Repartidor(String cedula, String nombre, String apellido, String licencia) {
@@ -20,8 +22,8 @@ public class Repartidor {
         this.nombre = nombre;
         this.apellido = apellido;
         this.licencia = licencia;
-        this.estado = "Activo";
-        this.ultimaActualizacion = getCurrentDateTime();
+        this.estado = EstadoRepartidor.ACTIVO;
+        this.ultimaActualizacion = DateUtils.getCurrentDateTime();
     }
 
     /** Getters & Setters */
@@ -57,11 +59,11 @@ public class Repartidor {
         this.licencia = licencia;
     }
 
-    public String getEstado() {
+    public EstadoRepartidor getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(EstadoRepartidor estado) {
         this.estado = estado;
     }
 
@@ -73,10 +75,4 @@ public class Repartidor {
         this.ultimaActualizacion = ultimaActualizacion;
     }
 
-    /** Specific Methods of Repartidor class */
-    private String getCurrentDateTime() {
-        return java.time.LocalDateTime.now().format(
-            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        );
-    }
 }

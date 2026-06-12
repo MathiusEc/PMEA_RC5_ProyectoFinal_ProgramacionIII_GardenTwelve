@@ -1,5 +1,7 @@
 package com.gardentwelve.model;
 
+import com.gardentwelve.util.DateUtils;
+
 public class Paquete {
     /** Attribute declaration */
     private String codigoGuia;
@@ -10,7 +12,7 @@ public class Paquete {
 
     /** Constructors & Destructors */
     public Paquete() {
-        this.fechaRegistro = getCurrentDateTime();
+        this.fechaRegistro = DateUtils.getCurrentDateTime();
     }
 
     public Paquete(String codigoGuia, String descripcion, double peso, String tipoManejo) {
@@ -18,7 +20,7 @@ public class Paquete {
         this.descripcion = descripcion;
         this.peso = peso;
         this.tipoManejo = tipoManejo;
-        this.fechaRegistro = getCurrentDateTime();
+        this.fechaRegistro = DateUtils.getCurrentDateTime();
     }
 
     /** Getters & Setters */
@@ -62,10 +64,4 @@ public class Paquete {
         this.fechaRegistro = fechaRegistro;
     }
 
-    /** Specific Methods of Paquete class */
-    private String getCurrentDateTime() {
-        return java.time.LocalDateTime.now().format(
-            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        );
-    }
 }

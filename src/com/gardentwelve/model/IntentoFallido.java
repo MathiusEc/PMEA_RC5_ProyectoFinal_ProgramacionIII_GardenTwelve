@@ -1,5 +1,7 @@
 package com.gardentwelve.model;
 
+import com.gardentwelve.util.DateUtils;
+
 public class IntentoFallido {
     /** Attribute declaration */
     private String codigoGuia;
@@ -9,14 +11,14 @@ public class IntentoFallido {
 
     /** Constructors & Destructors */
     public IntentoFallido() {
-        this.fecha = getCurrentDateTime();
+        this.fecha = DateUtils.getCurrentDateTime();
     }
 
     public IntentoFallido(String codigoGuia, String motivo, String notas) {
         this.codigoGuia = codigoGuia;
         this.motivo = motivo;
         this.notas = notas;
-        this.fecha = getCurrentDateTime();
+        this.fecha = DateUtils.getCurrentDateTime();
     }
 
     /** Getters & Setters */
@@ -52,10 +54,4 @@ public class IntentoFallido {
         this.notas = notas;
     }
 
-    /** Specific Methods of IntentoFallido class */
-    private String getCurrentDateTime() {
-        return java.time.LocalDateTime.now().format(
-            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        );
-    }
 }
