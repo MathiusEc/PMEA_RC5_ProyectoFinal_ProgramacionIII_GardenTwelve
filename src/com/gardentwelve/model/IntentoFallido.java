@@ -1,12 +1,14 @@
 package com.gardentwelve.model;
 
 import com.gardentwelve.util.DateUtils;
+import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class IntentoFallido {
     /** Attribute declaration */
     private String codigoGuia;
     private String motivo;
-    private String fecha;   // Format: yyyy-MM-dd HH:mm:ss
+    private LocalDateTime fecha;
     private String notas;
 
     /** Constructors & Destructors */
@@ -38,11 +40,11 @@ public class IntentoFallido {
         this.motivo = motivo;
     }
 
-    public String getFecha() {
+    public LocalDateTime getFecha() {
         return fecha;
     }
 
-    public void setFecha(String fecha) {
+    public void setFecha(LocalDateTime fecha) {
         this.fecha = fecha;
     }
 
@@ -54,4 +56,20 @@ public class IntentoFallido {
         this.notas = notas;
     }
 
+    @Override
+    public String toString() {
+        return "IntentoFallido{" + codigoGuia + ", " + motivo + ", " + DateUtils.format(fecha) + "}";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof IntentoFallido that)) return false;
+        return Objects.equals(codigoGuia, that.codigoGuia) && Objects.equals(fecha, that.fecha);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(codigoGuia, fecha);
+    }
 }

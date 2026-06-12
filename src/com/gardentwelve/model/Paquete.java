@@ -1,6 +1,9 @@
 package com.gardentwelve.model;
 
 import com.gardentwelve.util.DateUtils;
+import com.gardentwelve.util.Validator;
+import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class Paquete {
     /** Attribute declaration */
@@ -8,7 +11,7 @@ public class Paquete {
     private String descripcion;
     private double peso;
     private String tipoManejo;    // "Frágil", "Prioridad", "Normal"
-    private String fechaRegistro; // Format: yyyy-MM-dd HH:mm:ss
+    private LocalDateTime fechaRegistro;
 
     /** Constructors & Destructors */
     public Paquete() {
@@ -56,12 +59,32 @@ public class Paquete {
         this.tipoManejo = tipoManejo;
     }
 
-    public String getFechaRegistro() {
+    public LocalDateTime getFechaRegistro() {
         return fechaRegistro;
     }
 
-    public void setFechaRegistro(String fechaRegistro) {
+    public void setFechaRegistro(LocalDateTime fechaRegistro) {
         this.fechaRegistro = fechaRegistro;
     }
 
+    @Override
+    public String toString() {
+        return "Paquete{" + codigoGuia + ", " + descripcion + ", " + peso + "kg}";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Paquete paquete)) return false;
+        return Objects.equals(codigoGuia, paquete.codigoGuia);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(codigoGuia);
+    }
+
+    public void validar() {
+        Validator.validarPeso(peso);
+    }
 }

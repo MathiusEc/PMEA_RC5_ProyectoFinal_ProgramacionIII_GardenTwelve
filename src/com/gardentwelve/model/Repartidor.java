@@ -1,6 +1,9 @@
 package com.gardentwelve.model;
 
 import com.gardentwelve.util.DateUtils;
+import com.gardentwelve.util.Validator;
+import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class Repartidor {
     /** Attribute declaration */
@@ -9,7 +12,7 @@ public class Repartidor {
     private String apellido;
     private String licencia;
     private EstadoRepartidor estado;
-    private String ultimaActualizacion; // Format: yyyy-MM-dd HH:mm:ss
+    private LocalDateTime ultimaActualizacion;
 
     /** Constructors & Destructors */
     public Repartidor() {
@@ -67,12 +70,32 @@ public class Repartidor {
         this.estado = estado;
     }
 
-    public String getUltimaActualizacion() {
+    public LocalDateTime getUltimaActualizacion() {
         return ultimaActualizacion;
     }
 
-    public void setUltimaActualizacion(String ultimaActualizacion) {
+    public void setUltimaActualizacion(LocalDateTime ultimaActualizacion) {
         this.ultimaActualizacion = ultimaActualizacion;
     }
 
+    @Override
+    public String toString() {
+        return "Repartidor{" + cedula + ", " + nombre + " " + apellido + ", " + estado + "}";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Repartidor that)) return false;
+        return Objects.equals(cedula, that.cedula);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(cedula);
+    }
+
+    public void validar() {
+        Validator.validarCedula(cedula);
+    }
 }

@@ -1,15 +1,19 @@
 package com.gardentwelve.model;
 
 import com.gardentwelve.util.DateUtils;
+import com.gardentwelve.util.Validator;
+import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class Envio {
     /** Attribute declaration */
     private String codigoGuia;
     private Cliente cliente;
     private Repartidor repartidor;
+    private Paquete paquete;
     private EstadoEnvio estado;
-    private String fechaCreacion;    // Format: yyyy-MM-dd HH:mm:ss
-    private String fechaEntrega;     // Format: yyyy-MM-dd HH:mm:ss
+    private LocalDateTime fechaCreacion;
+    private LocalDateTime fechaEntrega;
     private String destino;
     private double peso;
     private static int contadorGuias = 1000;
@@ -26,6 +30,18 @@ public class Envio {
         this.cliente = cliente;
         this.destino = destino;
         this.peso = peso;
+        this.estado = EstadoEnvio.REGISTRADO;
+        this.fechaCreacion = DateUtils.getCurrentDateTime();
+    }
+
+    public Envio(Cliente cliente, Paquete paquete, String destino) {
+        this.codigoGuia = "GT-" + contadorGuias++;
+        this.cliente = cliente;
+        this.paquete = paquete;
+        this.destino = destino;
+        if (paquete != null) {
+            this.peso = paquete.getPeso();
+        }
         this.estado = EstadoEnvio.REGISTRADO;
         this.fechaCreacion = DateUtils.getCurrentDateTime();
     }
@@ -55,6 +71,14 @@ public class Envio {
         this.repartidor = repartidor;
     }
 
+    public Paquete getPaquete() {
+        return paquete;
+    }
+
+    public void setPaquete(Paquete paquete) {
+        this.paquete = paquete;
+    }
+
     public EstadoEnvio getEstado() {
         return estado;
     }
@@ -63,19 +87,19 @@ public class Envio {
         this.estado = estado;
     }
 
-    public String getFechaCreacion() {
+    public LocalDateTime getFechaCreacion() {
         return fechaCreacion;
     }
 
-    public void setFechaCreacion(String fechaCreacion) {
+    public void setFechaCreacion(LocalDateTime fechaCreacion) {
         this.fechaCreacion = fechaCreacion;
     }
 
-    public String getFechaEntrega() {
+    public LocalDateTime getFechaEntrega() {
         return fechaEntrega;
     }
 
-    public void setFechaEntrega(String fechaEntrega) {
+    public void setFechaEntrega(LocalDateTime fechaEntrega) {
         this.fechaEntrega = fechaEntrega;
     }
 
@@ -95,4 +119,24 @@ public class Envio {
         this.peso = peso;
     }
 
+    @Override
+    public String toString() {
+        return "Envio{" + codigoGuia + ", " + destino + ", " + estado + "}";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Envio envio)) return false;
+        return Objects.equals(codigoGuia, envio.codigoGuia);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(codigoGuia);
+    }
+
+    public void validar() {
+        Validator.validarPeso(peso);
+    }
 }
