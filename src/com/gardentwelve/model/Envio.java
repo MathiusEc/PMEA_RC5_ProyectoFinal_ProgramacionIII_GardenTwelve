@@ -1,0 +1,143 @@
+package com.gardentwelve.model;
+
+import com.gardentwelve.model.util.DateUtils;
+import com.gardentwelve.model.util.Validator;
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+public class Envio {
+    /** Attribute declaration */
+    private String codigoGuia;
+    private Cliente cliente;
+    private Repartidor repartidor;
+    private Paquete paquete;
+    private EstadoEnvio estado;
+    private LocalDateTime fechaCreacion;
+    private LocalDateTime fechaEntrega;
+    private String destino;
+    private double peso;
+    private static int contadorGuias = 1000;
+
+    /** Constructors & Destructors */
+    public Envio() {
+        this.codigoGuia = "GT-" + contadorGuias++;
+        this.estado = EstadoEnvio.REGISTRADO;
+        this.fechaCreacion = DateUtils.getCurrentDateTime();
+    }
+
+    public Envio(Cliente cliente, String destino, double peso) {
+        this.codigoGuia = "GT-" + contadorGuias++;
+        this.cliente = cliente;
+        this.destino = destino;
+        this.peso = peso;
+        this.estado = EstadoEnvio.REGISTRADO;
+        this.fechaCreacion = DateUtils.getCurrentDateTime();
+    }
+
+    public Envio(Cliente cliente, Paquete paquete, String destino) {
+        this.codigoGuia = "GT-" + contadorGuias++;
+        this.cliente = cliente;
+        this.paquete = paquete;
+        this.destino = destino;
+        if (paquete != null) {
+            this.peso = paquete.getPeso();
+        }
+        this.estado = EstadoEnvio.REGISTRADO;
+        this.fechaCreacion = DateUtils.getCurrentDateTime();
+    }
+
+    /** Getters & Setters */
+    public String getCodigoGuia() {
+        return codigoGuia;
+    }
+
+    public void setCodigoGuia(String codigoGuia) {
+        this.codigoGuia = codigoGuia;
+    }
+
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
+    }
+
+    public Repartidor getRepartidor() {
+        return repartidor;
+    }
+
+    public void setRepartidor(Repartidor repartidor) {
+        this.repartidor = repartidor;
+    }
+
+    public Paquete getPaquete() {
+        return paquete;
+    }
+
+    public void setPaquete(Paquete paquete) {
+        this.paquete = paquete;
+    }
+
+    public EstadoEnvio getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoEnvio estado) {
+        this.estado = estado;
+    }
+
+    public LocalDateTime getFechaCreacion() {
+        return fechaCreacion;
+    }
+
+    public void setFechaCreacion(LocalDateTime fechaCreacion) {
+        this.fechaCreacion = fechaCreacion;
+    }
+
+    public LocalDateTime getFechaEntrega() {
+        return fechaEntrega;
+    }
+
+    public void setFechaEntrega(LocalDateTime fechaEntrega) {
+        this.fechaEntrega = fechaEntrega;
+    }
+
+    public String getDestino() {
+        return destino;
+    }
+
+    public void setDestino(String destino) {
+        this.destino = destino;
+    }
+
+    public double getPeso() {
+        return peso;
+    }
+
+    public void setPeso(double peso) {
+        this.peso = peso;
+    }
+
+    @Override
+    public String toString() {
+        return "Envio{" + codigoGuia + ", " + destino + ", " + estado + "}";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Envio envio)) return false;
+        return Objects.equals(codigoGuia, envio.codigoGuia);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(codigoGuia);
+    }
+
+    public void validar() {
+        Validator.validarPeso(peso);
+    }
+}
+
