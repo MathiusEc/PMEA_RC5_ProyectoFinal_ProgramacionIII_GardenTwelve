@@ -1,7 +1,7 @@
 package com.gardentwelve.model;
 
-import com.gardentwelve.util.DateUtils;
-import com.gardentwelve.util.Validator;
+import com.gardentwelve.model.util.DateUtils;
+import com.gardentwelve.model.util.Validator;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -99,3 +99,4 @@ public class Repartidor {
         Validator.validarCedula(cedula);
     }
 }
+

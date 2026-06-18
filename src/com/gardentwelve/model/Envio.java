@@ -1,7 +1,7 @@
 package com.gardentwelve.model;
 
-import com.gardentwelve.util.DateUtils;
-import com.gardentwelve.util.Validator;
+import com.gardentwelve.model.util.DateUtils;
+import com.gardentwelve.model.util.Validator;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -17,6 +17,10 @@ public class Envio {
     private String destino;
     private double peso;
     private static int contadorGuias = 1000;
+
+    public static void setContadorGuias(int valor) {
+        contadorGuias = valor;
+    }
 
     /** Constructors & Destructors */
     public Envio() {
@@ -140,3 +144,4 @@ public class Envio {
         Validator.validarPeso(peso);
     }
 }
+

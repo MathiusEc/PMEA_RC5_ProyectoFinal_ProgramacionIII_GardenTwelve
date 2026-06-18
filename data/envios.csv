@@ -1,0 +1,4 @@
+codigoGuia;cedulaCliente;destino;peso;estado;fechaCreacion;fechaEntrega
+GT-1000;1712345678;Quito Norte - La Carolina;2.5;EN_RUTA;2026-06-18 02:42:22;null
+GT-1001;1798765432;Guayaquil Sur - Urdesa;1.0;EN_DESPACHO;2026-06-18 02:42:22;null
+GT-1002;0912345678;Cuenca Centro - Parque Calderon;5.0;EN_RUTA;2026-06-18 02:42:22;null

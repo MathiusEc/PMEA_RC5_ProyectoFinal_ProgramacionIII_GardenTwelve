@@ -1,6 +1,6 @@
 package com.gardentwelve.model;
 
-import com.gardentwelve.util.DateUtils;
+import com.gardentwelve.model.util.DateUtils;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -73,3 +73,4 @@ public class IntentoFallido {
         return Objects.hash(codigoGuia, fecha);
     }
 }
+
