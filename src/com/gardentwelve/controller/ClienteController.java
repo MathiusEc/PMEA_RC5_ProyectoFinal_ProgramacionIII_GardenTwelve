@@ -21,12 +21,23 @@ public class ClienteController {
         this.vista = vista;
     }
 
-    /** Solicita datos al usuario, crea un cliente y lo registra */
+    /** Solicita todos los datos al usuario, valida, crea un cliente y lo registra */
     public void registrarCliente() {
         String cedula = vista.pedirCedula();
         String nombre = vista.pedirNombre();
-        listaClientes.registrarCliente(new Cliente(cedula, nombre, "Apellido", "a@a.com", "000"));
-        vista.mostrarClienteRegistrado();
+        String apellido = vista.pedirApellido();
+        String email = vista.pedirEmail();
+        String telefono = vista.pedirTelefono();
+
+        Cliente cliente = new Cliente(cedula, nombre, apellido, email, telefono);
+
+        try {
+            cliente.validar();
+            listaClientes.registrarCliente(cliente);
+            vista.mostrarClienteRegistrado();
+        } catch (IllegalArgumentException e) {
+            vista.mostrarError(e.getMessage());
+        }
     }
 
     /** Solicita cédula al usuario y busca el cliente correspondiente */
@@ -34,7 +45,13 @@ public class ClienteController {
         String cedula = vista.pedirCedula();
         Cliente cliente = listaClientes.buscarPorCedula(cedula);
         if (cliente != null) {
-            vista.mostrarCliente(cliente.getNombre(), cliente.getApellido());
+            vista.mostrarCliente(
+                    cliente.getCedula(),
+                    cliente.getNombre(),
+                    cliente.getApellido(),
+                    cliente.getEmail(),
+                    cliente.getTelefono()
+            );
         } else {
             vista.mostrarClienteNoEncontrado();
         }
@@ -44,8 +61,9 @@ public class ClienteController {
     public void listarClientes() {
         List<String[]> datos = new ArrayList<>();
         for (Cliente c : listaClientes.listarClientes()) {
-            datos.add(new String[]{c.getCedula(), c.getNombre()});
+            datos.add(new String[]{c.getCedula(), c.getNombre() + " " + c.getApellido()});
         }
         vista.mostrarListaClientes(datos);
     }
 }
+

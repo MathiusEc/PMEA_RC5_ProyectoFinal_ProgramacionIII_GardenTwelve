@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  gardentwelve-app:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: gardentwelve-sigl
+    # Lanzar la aplicación en modo CLI y mantenerla interactiva
+    stdin_open: true
+    tty: true
+    command: ["--cli"]

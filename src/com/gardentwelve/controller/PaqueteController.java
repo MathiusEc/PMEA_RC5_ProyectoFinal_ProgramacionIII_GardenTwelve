@@ -18,11 +18,31 @@ public class PaqueteController {
         this.vista = vista;
     }
 
-    /** Solicita datos al usuario, crea un paquete y lo registra en el mapa */
+    /**
+     * Solicita todos los datos del paquete al usuario,
+     * lo valida y lo registra en el mapa (HashMap).
+     */
     public void registrarPaquete() {
         String guia = vista.pedirCodigoGuia();
-        mapa.registrar(guia, new Paquete(guia, "Test", 2.0, "Normal"));
-        vista.mostrarPaqueteRegistrado();
+        String descripcion = vista.pedirDescripcion();
+        double peso;
+        try {
+            peso = vista.pedirPeso();
+        } catch (Exception e) {
+            vista.mostrarError("El peso ingresado no es válido.");
+            return;
+        }
+        String tipoManejo = vista.pedirTipoManejo();
+
+        Paquete paquete = new Paquete(guia, descripcion, peso, tipoManejo);
+
+        try {
+            paquete.validar();
+            mapa.registrar(guia, paquete);
+            vista.mostrarPaqueteRegistrado(guia);
+        } catch (IllegalArgumentException e) {
+            vista.mostrarError(e.getMessage());
+        }
     }
 
     /** Solicita código de guía al usuario y busca el paquete correspondiente */
@@ -30,7 +50,12 @@ public class PaqueteController {
         String guia = vista.pedirCodigoGuia();
         Paquete paquete = mapa.buscar(guia);
         if (paquete != null) {
-            vista.mostrarPaqueteEncontrado(paquete.getDescripcion());
+            vista.mostrarPaqueteEncontrado(
+                    paquete.getCodigoGuia(),
+                    paquete.getDescripcion(),
+                    paquete.getPeso(),
+                    paquete.getTipoManejo()
+            );
         } else {
             vista.mostrarPaqueteNoEncontrado();
         }
