@@ -1,5 +1,10 @@
 package com.gardentwelve.model;
 
+import com.gardentwelve.model.util.DateUtils;
+import com.gardentwelve.model.util.Validator;
+import java.time.LocalDateTime;
+import java.util.Objects;
+
 public class Cliente {
     /** Attribute declaration */
     private String cedula;
@@ -7,11 +12,11 @@ public class Cliente {
     private String apellido;
     private String email;
     private String telefono;
-    private String fechaRegistro; // Format: yyyy-MM-dd HH:mm:ss
+    private LocalDateTime fechaRegistro;
 
     /** Constructors & Destructors */
     public Cliente() {
-        this.fechaRegistro = getCurrentDateTime();
+        this.fechaRegistro = DateUtils.getCurrentDateTime();
     }
 
     public Cliente(String cedula, String nombre, String apellido, String email, String telefono) {
@@ -20,7 +25,7 @@ public class Cliente {
         this.apellido = apellido;
         this.email = email;
         this.telefono = telefono;
-        this.fechaRegistro = getCurrentDateTime();
+        this.fechaRegistro = DateUtils.getCurrentDateTime();
     }
 
     /** Getters & Setters */
@@ -64,18 +69,34 @@ public class Cliente {
         this.telefono = telefono;
     }
 
-    public String getFechaRegistro() {
+    public LocalDateTime getFechaRegistro() {
         return fechaRegistro;
     }
 
-    public void setFechaRegistro(String fechaRegistro) {
+    public void setFechaRegistro(LocalDateTime fechaRegistro) {
         this.fechaRegistro = fechaRegistro;
     }
 
-    /** Specific Methods of Cliente class */
-    private String getCurrentDateTime() {
-        return java.time.LocalDateTime.now().format(
-            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        );
+    @Override
+    public String toString() {
+        return "Cliente{" + cedula + ", " + nombre + " " + apellido + "}";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Cliente cliente)) return false;
+        return Objects.equals(cedula, cliente.cedula);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(cedula);
+    }
+
+    public void validar() {
+        Validator.validarCedula(cedula);
+        Validator.validarEmail(email);
     }
 }
+
