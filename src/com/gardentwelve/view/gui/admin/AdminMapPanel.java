@@ -1,13 +1,13 @@
 package com.gardentwelve.view.gui.admin;
 
 import com.gardentwelve.app.AppModel;
-import com.gardentwelve.controller.TrackingSimulator;
-import com.gardentwelve.controller.TrackingTarget;
 import com.gardentwelve.model.Envio;
+import com.gardentwelve.model.EstadoEnvio;
 import com.gardentwelve.view.gui.ErrorPanel;
-import com.gardentwelve.view.gui.MapPanel;
-import com.gardentwelve.view.gui.components.GardenCard;
+import com.gardentwelve.view.gui.TrackingDijkstraPanel;
+import com.gardentwelve.view.gui.TelemetryPanel;
 import com.gardentwelve.view.gui.theme.GardenTheme;
+import com.gardentwelve.view.gui.components.GardenCard;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -20,16 +20,16 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.util.List;
 
-public class AdminMapPanel extends JPanel implements TrackingTarget {
+public class AdminMapPanel extends JPanel {
 
     private final AppModel model;
     private JComboBox<String> cmbEnvios;
-    private MapPanel mapPanel;
+    private TrackingDijkstraPanel trackingDijkstra;
+    private TelemetryPanel telemetryPanel;
     private JLabel lblInfo;
     private ErrorPanel errorPanel;
     private JPanel mapContainer;
     private List<Envio> envios;
-    private TrackingSimulator simulator;
 
     public AdminMapPanel(AppModel model) {
         this.model = model;
@@ -50,7 +50,7 @@ public class AdminMapPanel extends JPanel implements TrackingTarget {
         lblSelector.setForeground(GardenTheme.COLOR_TEXTO_SECUNDARIO);
 
         cmbEnvios = new JComboBox<>();
-        cmbEnvios.setPreferredSize(new Dimension(250, 30));
+        cmbEnvios.setPreferredSize(new Dimension(400, 30));
         cmbEnvios.setBackground(GardenTheme.COLOR_FONDO_TARJETAS);
         cmbEnvios.setForeground(GardenTheme.COLOR_TEXTO_PRINCIPAL);
         cmbEnvios.addActionListener(e -> seleccionarEnvio());
@@ -65,17 +65,25 @@ public class AdminMapPanel extends JPanel implements TrackingTarget {
 
         mapContainer = new JPanel(new BorderLayout());
         mapContainer.setOpaque(false);
-        mapPanel = new MapPanel();
-        mapContainer.add(mapPanel, BorderLayout.CENTER);
 
-        errorPanel = new ErrorPanel(this::retryConnection);
+        trackingDijkstra = new TrackingDijkstraPanel(model);
+        mapContainer.add(trackingDijkstra, BorderLayout.CENTER);
+
+        errorPanel = new ErrorPanel(() -> {});
 
         centerPanel.add(mapContainer, BorderLayout.CENTER);
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        bottomPanel.setOpaque(false);
+        telemetryPanel = new TelemetryPanel();
+        telemetryPanel.setPreferredSize(new Dimension(300, 100));
+        bottomPanel.add(telemetryPanel);
+        centerPanel.add(bottomPanel, BorderLayout.SOUTH);
 
         GardenCard infoCard = new GardenCard(15);
         infoCard.setLayout(new BoxLayout(infoCard, BoxLayout.Y_AXIS));
         infoCard.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
-        infoCard.setPreferredSize(new Dimension(300, 0));
+        infoCard.setPreferredSize(new Dimension(320, 0));
 
         JLabel infoTitle = new JLabel("INFORMACION DEL ENVIO");
         infoTitle.setFont(GardenTheme.FONT_BOLD);
@@ -100,11 +108,13 @@ public class AdminMapPanel extends JPanel implements TrackingTarget {
         cmbEnvios.removeAllItems();
         envios = model.getCola().listarTodos();
         for (Envio e : envios) {
-            cmbEnvios.addItem(e.getCodigoGuia() + " - " + e.getDestino());
+            String destino = e.getParroquiaDestino() != null && !e.getParroquiaDestino().isEmpty()
+                    ? e.getParroquiaDestino()
+                    : e.getDestino();
+            cmbEnvios.addItem(e.getCodigoGuia() + " - " + destino);
         }
         if (!envios.isEmpty()) {
             cmbEnvios.setSelectedIndex(0);
-            seleccionarEnvio();
         }
     }
 
@@ -117,66 +127,51 @@ public class AdminMapPanel extends JPanel implements TrackingTarget {
                 ? envio.getCliente().getNombre() + " " + envio.getCliente().getApellido()
                 : "N/A";
 
+        String parroquia = envio.getParroquiaDestino() != null && !envio.getParroquiaDestino().isEmpty()
+                ? envio.getParroquiaDestino()
+                : null;
+
+        String referencia = envio.getReferenciaDestino() != null && !envio.getReferenciaDestino().isEmpty()
+                ? " (" + envio.getReferenciaDestino() + ")"
+                : "";
+
+        String destinoLabel = parroquia != null ? parroquia + referencia : envio.getDestino();
+
         lblInfo.setText("<html>"
                 + "<b>Guia:</b> " + envio.getCodigoGuia() + "<br><br>"
                 + "<b>Cliente:</b> " + clienteNombre + "<br><br>"
-                + "<b>Destino:</b> " + envio.getDestino() + "<br><br>"
+                + "<b>Destino:</b> " + destinoLabel + "<br><br>"
                 + "<b>Peso:</b> " + envio.getPeso() + " kg<br><br>"
                 + "<b>Estado:</b> " + envio.getEstado().getDescripcion() + "<br><br>"
-                + "<b>Unidad:</b> AB-123"
+                + "<b>Unidad:</b> GT-01"
                 + "</html>");
 
-        if (simulator != null) {
-            simulator.simulateEnvio(envio);
+        if (parroquia != null) {
+            trackingDijkstra.calcularRuta(parroquia, envio.getReferenciaDestino());
+        } else {
+            trackingDijkstra.limpiar();
         }
+
+        int speed = 0;
+        String traffic = "Despejado";
+        EstadoEnvio estadoEnvio = envio.getEstado();
+        if (estadoEnvio == EstadoEnvio.EN_DESPACHO) {
+            speed = 35;
+        } else if (estadoEnvio == EstadoEnvio.EN_RUTA) {
+            speed = 45;
+        } else if (estadoEnvio == EstadoEnvio.EN_DESTINO) {
+            speed = 20;
+        }
+        telemetryPanel.updateTelemetry(speed, traffic);
     }
 
     public void startSimulation() {
-        simulator = new TrackingSimulator(this, model);
-        simulator.start();
         if (!envios.isEmpty()) {
-            simulator.simulateEnvio(envios.get(0));
+            seleccionarEnvio();
         }
     }
 
-    private void retryConnection() {
-        if (simulator != null) {
-            simulator.retryConnection();
-        }
-    }
-
-    @Override
-    public void updateProgress(double progress) {
-        mapPanel.setProgress(progress);
-    }
-
-    @Override
-    public void updateTelemetry(int speed, String traffic) {
-        // TelemetryPanel no está en AdminMapPanel, pero podemos agregarlo si es necesario
-    }
-
-    @Override
-    public void updateState(int state) {
-        // Actualizar estado si es necesario
-    }
-
-    @Override
-    public void showError() {
-        mapContainer.remove(mapPanel);
-        mapContainer.add(errorPanel, BorderLayout.CENTER);
-        mapContainer.revalidate();
-        mapContainer.repaint();
-    }
-
-    @Override
-    public void hideError() {
-        mapContainer.remove(errorPanel);
-        mapContainer.add(mapPanel, BorderLayout.CENTER);
-        mapContainer.revalidate();
-        mapContainer.repaint();
-    }
-
-    public MapPanel getMapPanel() {
-        return mapPanel;
+    public TrackingDijkstraPanel getTrackingDijkstra() {
+        return trackingDijkstra;
     }
 }

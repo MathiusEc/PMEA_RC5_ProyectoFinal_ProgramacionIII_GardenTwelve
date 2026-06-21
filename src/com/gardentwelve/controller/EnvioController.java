@@ -42,7 +42,8 @@ public class EnvioController {
             return;
         }
 
-        String destino = vista.pedirDestino();
+        String parroquia = vista.pedirParroquia();
+        String referencia = vista.pedirReferencia();
         double peso;
         try {
             peso = vista.pedirPeso();
@@ -51,14 +52,19 @@ public class EnvioController {
             return;
         }
 
-        Envio envio = new Envio(cliente, destino, peso);
+        String destinoCompleto = parroquia;
+        if (referencia != null && !referencia.isEmpty()) {
+            destinoCompleto += " - " + referencia;
+        }
+
+        Envio envio = new Envio(cliente, destinoCompleto, parroquia, referencia, peso);
 
         try {
             envio.validar();
             cola.encolar(envio);
             vista.mostrarEnvioEncolado(
                     envio.getCodigoGuia(),
-                    destino,
+                    destinoCompleto,
                     cliente.getNombre() + " " + cliente.getApellido()
             );
         } catch (IllegalArgumentException e) {

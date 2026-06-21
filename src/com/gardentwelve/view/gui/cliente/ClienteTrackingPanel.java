@@ -1,13 +1,11 @@
 package com.gardentwelve.view.gui.cliente;
 
 import com.gardentwelve.app.AppModel;
-import com.gardentwelve.controller.TrackingSimulator;
 import com.gardentwelve.controller.TrackingTarget;
 import com.gardentwelve.model.Cliente;
 import com.gardentwelve.model.Envio;
 import com.gardentwelve.model.EstadoEnvio;
-import com.gardentwelve.view.gui.ErrorPanel;
-import com.gardentwelve.view.gui.MapPanel;
+import com.gardentwelve.view.gui.TrackingDijkstraPanel;
 import com.gardentwelve.view.gui.TimelinePanel;
 import com.gardentwelve.view.gui.TelemetryPanel;
 import com.gardentwelve.view.gui.components.GardenCard;
@@ -27,13 +25,11 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
     private final AppModel model;
     private final Cliente cliente;
     private TimelinePanel timelinePanel;
-    private MapPanel mapPanel;
+    private TrackingDijkstraPanel trackingDijkstra;
     private TelemetryPanel telemetryPanel;
     private GardenCard arrivalCard;
     private JLabel lblSinEnvio;
-    private ErrorPanel errorPanel;
     private JPanel mapContainer;
-    private TrackingSimulator simulator;
 
     public ClienteTrackingPanel(AppModel model, Cliente cliente) {
         this.model = model;
@@ -41,7 +37,6 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
         setLayout(new BorderLayout());
         setOpaque(false);
 
-        // Left Panel (ETA + Timeline)
         JPanel leftPanel = new JPanel(new BorderLayout());
         leftPanel.setOpaque(false);
         leftPanel.setPreferredSize(new Dimension(350, 0));
@@ -50,7 +45,6 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
             BorderFactory.createEmptyBorder(20, 20, 20, 20)
         ));
 
-        // Arrival Time Card
         arrivalCard = new GardenCard(15);
         arrivalCard.setLayout(new BoxLayout(arrivalCard, BoxLayout.Y_AXIS));
         arrivalCard.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
@@ -70,7 +64,7 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
         timePanel.add(timeVal);
         timePanel.add(timeSuffix);
 
-        JLabel originVal = new JLabel("Origen: Almacen Norte");
+        JLabel originVal = new JLabel("Origen: Iñaquito (Almacen Central)");
         originVal.setFont(GardenTheme.FONT_REGULAR);
         originVal.setForeground(GardenTheme.COLOR_TEXTO_SECUNDARIO);
 
@@ -82,11 +76,9 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
 
         leftPanel.add(arrivalCard, BorderLayout.NORTH);
 
-        // Timeline
         timelinePanel = new TimelinePanel();
         leftPanel.add(timelinePanel, BorderLayout.CENTER);
 
-        // Contact button
         com.gardentwelve.view.gui.components.GardenButton contactBtn =
             new com.gardentwelve.view.gui.components.GardenButton("Contactar Soporte Logistico");
         contactBtn.setPreferredSize(new Dimension(300, 40));
@@ -100,16 +92,13 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
 
         add(leftPanel, BorderLayout.WEST);
 
-        // Right Panel (Map + Telemetry)
         JPanel rightContainer = new JPanel(new BorderLayout());
         rightContainer.setOpaque(false);
 
         mapContainer = new JPanel(new BorderLayout());
         mapContainer.setOpaque(false);
-        mapPanel = new MapPanel();
-        mapContainer.add(mapPanel, BorderLayout.CENTER);
-
-        errorPanel = new ErrorPanel(this::retryConnection);
+        trackingDijkstra = new TrackingDijkstraPanel(model);
+        mapContainer.add(trackingDijkstra, BorderLayout.CENTER);
 
         rightContainer.add(mapContainer, BorderLayout.CENTER);
 
@@ -138,14 +127,14 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
         if (enviosCliente.isEmpty()) {
             arrivalCard.setVisible(false);
             timelinePanel.setVisible(false);
-            mapPanel.setVisible(false);
+            trackingDijkstra.setVisible(false);
             telemetryPanel.setVisible(false);
             lblSinEnvio.setVisible(true);
             add(lblSinEnvio, BorderLayout.CENTER);
         } else {
             arrivalCard.setVisible(true);
             timelinePanel.setVisible(true);
-            mapPanel.setVisible(true);
+            trackingDijkstra.setVisible(true);
             telemetryPanel.setVisible(true);
             lblSinEnvio.setVisible(false);
             remove(lblSinEnvio);
@@ -157,36 +146,36 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
 
     private void actualizarTracking(Envio envio) {
         int estado = 0;
-        double progress = 0.0;
         int speed = 0;
         String traffic = "Despejado";
 
         EstadoEnvio estadoEnvio = envio.getEstado();
         if (estadoEnvio == EstadoEnvio.REGISTRADO) {
             estado = 0;
-            progress = 0.0;
             speed = 0;
         } else if (estadoEnvio == EstadoEnvio.EN_DESPACHO) {
             estado = 1;
-            progress = 0.3;
             speed = 35;
         } else if (estadoEnvio == EstadoEnvio.EN_RUTA) {
             estado = 2;
-            progress = 0.6;
             speed = 45;
         } else if (estadoEnvio == EstadoEnvio.EN_DESTINO) {
             estado = 3;
-            progress = 0.9;
             speed = 20;
         } else if (estadoEnvio == EstadoEnvio.ENTREGADO) {
             estado = 4;
-            progress = 1.0;
             speed = 0;
         }
 
         timelinePanel.updateState(estado);
-        mapPanel.setProgress(progress);
         telemetryPanel.updateTelemetry(speed, traffic);
+
+        String parroquia = envio.getParroquiaDestino() != null && !envio.getParroquiaDestino().isEmpty()
+                ? envio.getParroquiaDestino()
+                : null;
+        if (parroquia != null) {
+            trackingDijkstra.calcularRuta(parroquia, envio.getReferenciaDestino());
+        }
     }
 
     private List<Envio> obtenerEnviosCliente() {
@@ -205,21 +194,18 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
     public void startSimulation() {
         List<Envio> enviosCliente = obtenerEnviosCliente();
         if (!enviosCliente.isEmpty()) {
-            simulator = new TrackingSimulator(this, model);
-            simulator.start();
-            simulator.simulateEnvio(enviosCliente.get(0));
-        }
-    }
-
-    private void retryConnection() {
-        if (simulator != null) {
-            simulator.retryConnection();
+            Envio envio = enviosCliente.get(0);
+            String parroquia = envio.getParroquiaDestino() != null && !envio.getParroquiaDestino().isEmpty()
+                    ? envio.getParroquiaDestino()
+                    : null;
+            if (parroquia != null) {
+                trackingDijkstra.calcularRuta(parroquia, envio.getReferenciaDestino());
+            }
         }
     }
 
     @Override
     public void updateProgress(double progress) {
-        mapPanel.setProgress(progress);
     }
 
     @Override
@@ -234,17 +220,9 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
 
     @Override
     public void showError() {
-        mapContainer.remove(mapPanel);
-        mapContainer.add(errorPanel, BorderLayout.CENTER);
-        mapContainer.revalidate();
-        mapContainer.repaint();
     }
 
     @Override
     public void hideError() {
-        mapContainer.remove(errorPanel);
-        mapContainer.add(mapPanel, BorderLayout.CENTER);
-        mapContainer.revalidate();
-        mapContainer.repaint();
     }
 }

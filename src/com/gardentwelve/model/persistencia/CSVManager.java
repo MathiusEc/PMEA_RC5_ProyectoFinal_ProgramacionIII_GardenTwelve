@@ -58,6 +58,8 @@ public class CSVManager {
         File archivo = new File(ARCHIVO_CLIENTES);
         if (!archivo.exists()) return;
 
+        model.getListaClientes().limpiar();
+
         try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8))) {
             String linea;
             boolean esHeader = true;
@@ -68,8 +70,11 @@ public class CSVManager {
                 String[] partes = linea.split(SEPARADOR, -1);
                 if (partes.length < 6) continue;
 
+                String cedula = partes[0].trim();
+                if (!cedula.startsWith("17")) continue;
+
                 Cliente c = new Cliente();
-                c.setCedula(partes[0].trim());
+                c.setCedula(cedula);
                 c.setNombre(partes[1].trim());
                 c.setApellido(partes[2].trim());
                 c.setEmail(partes[3].trim());
@@ -78,7 +83,8 @@ public class CSVManager {
 
                 model.getListaClientes().registrarCliente(c);
             }
-            System.out.println("[CSV] Clientes cargados: " + model.getListaClientes().getTotalClientes());
+            int total = model.getListaClientes().getTotalClientes();
+            System.out.println("[CSV] Clientes cargados: " + total);
         } catch (IOException e) {
             System.err.println("[CSV] Error cargando clientes: " + e.getMessage());
         }
@@ -154,6 +160,14 @@ public class CSVManager {
                 }
                 e.setFechaCreacion(DateUtils.parse(partes[5]));
                 e.setFechaEntrega(DateUtils.parse(partes[6]));
+
+                // Cargar parroquiaDestino y referenciaDestino (columnas 7 y 8, opcionales)
+                if (partes.length >= 8) {
+                    e.setParroquiaDestino(partes[7].trim());
+                }
+                if (partes.length >= 9) {
+                    e.setReferenciaDestino(partes[8].trim());
+                }
 
                 model.getCola().encolar(e);
 
@@ -281,7 +295,7 @@ public class CSVManager {
     private static void guardarEnvios(AppModel model) {
         try (BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(
                 new FileOutputStream(ARCHIVO_ENVIOS), StandardCharsets.UTF_8))) {
-            bw.write("codigoGuia;cedulaCliente;destino;peso;estado;fechaCreacion;fechaEntrega");
+            bw.write("codigoGuia;cedulaCliente;destino;peso;estado;fechaCreacion;fechaEntrega;parroquiaDestino;referenciaDestino");
             bw.newLine();
             for (Envio e : model.getCola().listarTodos()) {
                 bw.write(String.join(SEPARADOR,
@@ -291,7 +305,9 @@ public class CSVManager {
                         String.valueOf(e.getPeso()),
                         e.getEstado().toString(),
                         DateUtils.format(e.getFechaCreacion()),
-                        DateUtils.format(e.getFechaEntrega())));
+                        DateUtils.format(e.getFechaEntrega()),
+                        e.getParroquiaDestino() != null ? e.getParroquiaDestino() : "",
+                        e.getReferenciaDestino() != null ? e.getReferenciaDestino() : ""));
                 bw.newLine();
             }
             int total = model.getCola().listarTodos().size();

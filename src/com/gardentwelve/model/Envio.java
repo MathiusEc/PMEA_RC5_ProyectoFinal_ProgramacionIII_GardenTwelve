@@ -15,6 +15,8 @@ public class Envio {
     private LocalDateTime fechaCreacion;
     private LocalDateTime fechaEntrega;
     private String destino;
+    private String parroquiaDestino;
+    private String referenciaDestino;
     private double peso;
     private static int contadorGuias = 1000;
 
@@ -33,6 +35,8 @@ public class Envio {
         this.codigoGuia = "GT-" + contadorGuias++;
         this.cliente = cliente;
         this.destino = destino;
+        this.parroquiaDestino = "";
+        this.referenciaDestino = "";
         this.peso = peso;
         this.estado = EstadoEnvio.REGISTRADO;
         this.fechaCreacion = DateUtils.getCurrentDateTime();
@@ -43,9 +47,22 @@ public class Envio {
         this.cliente = cliente;
         this.paquete = paquete;
         this.destino = destino;
+        this.parroquiaDestino = "";
+        this.referenciaDestino = "";
         if (paquete != null) {
             this.peso = paquete.getPeso();
         }
+        this.estado = EstadoEnvio.REGISTRADO;
+        this.fechaCreacion = DateUtils.getCurrentDateTime();
+    }
+
+    public Envio(Cliente cliente, String destino, String parroquiaDestino, String referenciaDestino, double peso) {
+        this.codigoGuia = "GT-" + contadorGuias++;
+        this.cliente = cliente;
+        this.destino = destino;
+        this.parroquiaDestino = parroquiaDestino;
+        this.referenciaDestino = referenciaDestino;
+        this.peso = peso;
         this.estado = EstadoEnvio.REGISTRADO;
         this.fechaCreacion = DateUtils.getCurrentDateTime();
     }
@@ -113,6 +130,33 @@ public class Envio {
 
     public void setDestino(String destino) {
         this.destino = destino;
+    }
+
+    public String getParroquiaDestino() {
+        return parroquiaDestino;
+    }
+
+    public void setParroquiaDestino(String parroquiaDestino) {
+        this.parroquiaDestino = parroquiaDestino;
+    }
+
+    public String getReferenciaDestino() {
+        return referenciaDestino;
+    }
+
+    public void setReferenciaDestino(String referenciaDestino) {
+        this.referenciaDestino = referenciaDestino;
+    }
+
+    public String getDestinoCompleto() {
+        StringBuilder sb = new StringBuilder(destino);
+        if (parroquiaDestino != null && !parroquiaDestino.isEmpty()) {
+            sb.append(" - ").append(parroquiaDestino);
+        }
+        if (referenciaDestino != null && !referenciaDestino.isEmpty()) {
+            sb.append(" (").append(referenciaDestino).append(")");
+        }
+        return sb.toString();
     }
 
     public double getPeso() {

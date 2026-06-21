@@ -4,6 +4,7 @@ import com.gardentwelve.app.AppModel;
 import com.gardentwelve.model.Cliente;
 import com.gardentwelve.model.Envio;
 import com.gardentwelve.model.EstadoEnvio;
+import com.gardentwelve.model.estructuras.NodoParroquia;
 import com.gardentwelve.model.util.DateUtils;
 import com.gardentwelve.view.gui.components.EntityFormDialog;
 import com.gardentwelve.view.gui.components.EntityTable;
@@ -13,12 +14,14 @@ import com.gardentwelve.view.gui.theme.GardenTheme;
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class EnvioPanel extends JPanel {
 
     private final AppModel model;
     private final EntityTable tabla;
     private Runnable onSave;
+    private String[] parroquiasDMQ;
 
     public void setOnSave(Runnable onSave) { this.onSave = onSave; }
 
@@ -30,12 +33,20 @@ public class EnvioPanel extends JPanel {
         setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
 
+        // Cargar lista de parroquias DMQ (excluyendo Iñaquito)
+        List<NodoParroquia> nodos = model.getGrafoParroquias().getTodosNodos();
+        nodos.sort((a, b) -> a.getNombre().compareTo(b.getNombre()));
+        parroquiasDMQ = nodos.stream()
+                .filter(n -> !n.getNombre().equals("Iñaquito"))
+                .map(NodoParroquia::getNombre)
+                .toArray(String[]::new);
+
         JLabel titulo = new JLabel("Gestion de Envios (Cola FIFO)");
         titulo.setFont(GardenTheme.FONT_TITLE);
         titulo.setForeground(GardenTheme.COLOR_TEXTO_PRINCIPAL);
         add(titulo, BorderLayout.NORTH);
 
-        tabla = new EntityTable(new String[]{"Codigo Guia", "Cliente", "Destino", "Peso", "Estado", "Fecha"});
+        tabla = new EntityTable(new String[]{"Codigo Guia", "Cliente", "Destino", "Parroquia", "Peso", "Estado", "Fecha"});
         tabla.agregarBoton("Encolar Envio", this::encolarEnvio);
         tabla.agregarBoton("Despachar", this::despacharEnvio);
         tabla.agregarBoton("Ver Detalles", this::verDetalles);
@@ -48,7 +59,8 @@ public class EnvioPanel extends JPanel {
     private void encolarEnvio() {
         EntityFormDialog.FieldDef[] campos = {
                 new EntityFormDialog.FieldDef("Cedula Cliente", EntityFormDialog.TipoCampo.TEXT),
-                new EntityFormDialog.FieldDef("Destino", EntityFormDialog.TipoCampo.TEXT),
+                new EntityFormDialog.FieldDef("Parroquia Destino", EntityFormDialog.TipoCampo.COMBO, parroquiasDMQ),
+                new EntityFormDialog.FieldDef("Punto de Referencia", EntityFormDialog.TipoCampo.TEXT),
                 new EntityFormDialog.FieldDef("Peso", EntityFormDialog.TipoCampo.NUMBER)
         };
 
@@ -63,8 +75,16 @@ public class EnvioPanel extends JPanel {
                     return;
                 }
 
+                String parroquia = r.valores.get("Parroquia Destino");
+                String referencia = r.valores.get("Punto de Referencia");
                 double peso = Double.parseDouble(r.valores.get("Peso"));
-                Envio envio = new Envio(cliente, r.valores.get("Destino"), peso);
+
+                String destinoCompleto = parroquia;
+                if (referencia != null && !referencia.isEmpty()) {
+                    destinoCompleto += " - " + referencia;
+                }
+
+                Envio envio = new Envio(cliente, destinoCompleto, parroquia, referencia, peso);
                 envio.validar();
                 model.getCola().encolar(envio);
                 actualizarTabla();
@@ -118,10 +138,19 @@ public class EnvioPanel extends JPanel {
             return;
         }
 
+        String parroquia = envio.getParroquiaDestino() != null && !envio.getParroquiaDestino().isEmpty()
+                ? envio.getParroquiaDestino()
+                : "N/A";
+        String referencia = envio.getReferenciaDestino() != null && !envio.getReferenciaDestino().isEmpty()
+                ? envio.getReferenciaDestino()
+                : "N/A";
+
         String mensaje = "Guia: " + envio.getCodigoGuia()
                 + "\nCliente: " + (envio.getCliente() != null
                     ? envio.getCliente().getNombre() + " " + envio.getCliente().getApellido() : "N/A")
                 + "\nDestino: " + envio.getDestino()
+                + "\nParroquia: " + parroquia
+                + "\nReferencia: " + referencia
                 + "\nPeso: " + envio.getPeso() + " kg"
                 + "\nEstado: " + envio.getEstado().getDescripcion()
                 + "\nFecha Creacion: " + DateUtils.format(envio.getFechaCreacion())
@@ -137,10 +166,14 @@ public class EnvioPanel extends JPanel {
         for (Envio e : model.getCola().listarTodos()) {
             String nombreCliente = e.getCliente() != null
                     ? e.getCliente().getNombre() + " " + e.getCliente().getApellido() : "N/A";
+            String parroquia = e.getParroquiaDestino() != null && !e.getParroquiaDestino().isEmpty()
+                    ? e.getParroquiaDestino()
+                    : "N/A";
             tabla.agregarFila(new Object[]{
                     e.getCodigoGuia(),
                     nombreCliente,
                     e.getDestino(),
+                    parroquia,
                     e.getPeso() + " kg",
                     e.getEstado().getDescripcion(),
                     DateUtils.format(e.getFechaCreacion())

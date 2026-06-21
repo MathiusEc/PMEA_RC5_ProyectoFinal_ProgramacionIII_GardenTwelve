@@ -1,13 +1,13 @@
 package com.gardentwelve.view.gui.repartidor;
 
 import com.gardentwelve.app.AppModel;
-import com.gardentwelve.controller.TrackingSimulator;
 import com.gardentwelve.controller.TrackingTarget;
 import com.gardentwelve.model.Envio;
 import com.gardentwelve.model.EstadoEnvio;
 import com.gardentwelve.model.Repartidor;
 import com.gardentwelve.view.gui.ErrorPanel;
-import com.gardentwelve.view.gui.MapPanel;
+import com.gardentwelve.view.gui.TrackingDijkstraPanel;
+import com.gardentwelve.view.gui.TelemetryPanel;
 import com.gardentwelve.view.gui.components.GardenCard;
 import com.gardentwelve.view.gui.theme.GardenTheme;
 
@@ -24,11 +24,11 @@ public class RepartidorRutaPanel extends JPanel implements TrackingTarget {
 
     private final AppModel model;
     private final Repartidor repartidor;
-    private MapPanel mapPanel;
+    private TrackingDijkstraPanel trackingDijkstra;
+    private TelemetryPanel telemetryPanel;
     private JLabel lblInfo;
-    private ErrorPanel errorPanel;
     private JPanel mapContainer;
-    private TrackingSimulator simulator;
+    private Envio envioActual;
 
     public RepartidorRutaPanel(AppModel model, Repartidor repartidor) {
         this.model = model;
@@ -47,17 +47,22 @@ public class RepartidorRutaPanel extends JPanel implements TrackingTarget {
 
         mapContainer = new JPanel(new BorderLayout());
         mapContainer.setOpaque(false);
-        mapPanel = new MapPanel();
-        mapContainer.add(mapPanel, BorderLayout.CENTER);
-
-        errorPanel = new ErrorPanel(this::retryConnection);
+        trackingDijkstra = new TrackingDijkstraPanel(model);
+        mapContainer.add(trackingDijkstra, BorderLayout.CENTER);
 
         centerPanel.add(mapContainer, BorderLayout.CENTER);
+
+        JPanel bottomPanel = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 0));
+        bottomPanel.setOpaque(false);
+        telemetryPanel = new TelemetryPanel();
+        telemetryPanel.setPreferredSize(new Dimension(300, 100));
+        bottomPanel.add(telemetryPanel);
+        centerPanel.add(bottomPanel, BorderLayout.SOUTH);
 
         GardenCard infoCard = new GardenCard(15);
         infoCard.setLayout(new BoxLayout(infoCard, BoxLayout.Y_AXIS));
         infoCard.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
-        infoCard.setPreferredSize(new Dimension(300, 0));
+        infoCard.setPreferredSize(new Dimension(320, 0));
 
         JLabel infoTitle = new JLabel("RUTA DEL DIA");
         infoTitle.setFont(GardenTheme.FONT_BOLD);
@@ -84,24 +89,37 @@ public class RepartidorRutaPanel extends JPanel implements TrackingTarget {
         List<Envio> enviosAsignados = obtenerEnviosAsignados();
 
         StringBuilder info = new StringBuilder("<html><b>Entregas asignadas:</b><br><br>");
-        double progresoTotal = 0.0;
 
         for (Envio e : enviosAsignados) {
+            String destino = e.getParroquiaDestino() != null && !e.getParroquiaDestino().isEmpty()
+                    ? e.getParroquiaDestino()
+                    : e.getDestino();
             info.append("- ").append(e.getCodigoGuia())
-                .append(" (").append(e.getDestino()).append(")<br>");
-
-            EstadoEnvio estado = e.getEstado();
-            if (estado == EstadoEnvio.ENTREGADO) progresoTotal += 1.0;
-            else if (estado == EstadoEnvio.EN_DESTINO || estado == EstadoEnvio.EN_RUTA) progresoTotal += 0.6;
-            else if (estado == EstadoEnvio.EN_DESPACHO) progresoTotal += 0.3;
+                .append(" (").append(destino).append(")<br>");
         }
 
         info.append("</html>");
         lblInfo.setText(info.toString());
 
-        double progreso = enviosAsignados.isEmpty() ? 0.0 : progresoTotal / enviosAsignados.size();
-        mapPanel.setProgress(progreso);
-        mapPanel.repaint();
+        // Mostrar ruta del primer envio con parroquia destino
+        for (Envio e : enviosAsignados) {
+            String parroquia = e.getParroquiaDestino();
+            if (parroquia != null && !parroquia.isEmpty()) {
+                envioActual = e;
+                trackingDijkstra.calcularRuta(parroquia, e.getReferenciaDestino());
+                int speed = 0;
+                String traffic = "Despejado";
+                if (e.getEstado() == EstadoEnvio.EN_DESPACHO) {
+                    speed = 35;
+                } else if (e.getEstado() == EstadoEnvio.EN_RUTA) {
+                    speed = 45;
+                } else if (e.getEstado() == EstadoEnvio.EN_DESTINO) {
+                    speed = 20;
+                }
+                telemetryPanel.updateTelemetry(speed, traffic);
+                return;
+            }
+        }
     }
 
     private List<Envio> obtenerEnviosAsignados() {
@@ -128,48 +146,26 @@ public class RepartidorRutaPanel extends JPanel implements TrackingTarget {
     }
 
     public void startSimulation() {
-        simulator = new TrackingSimulator(this, model);
-        simulator.start();
-        List<Envio> enviosAsignados = obtenerEnviosAsignados();
-        if (!enviosAsignados.isEmpty()) {
-            simulator.simulateEnvio(enviosAsignados.get(0));
-        }
-    }
-
-    private void retryConnection() {
-        if (simulator != null) {
-            simulator.retryConnection();
-        }
+        actualizar();
     }
 
     @Override
     public void updateProgress(double progress) {
-        mapPanel.setProgress(progress);
     }
 
     @Override
     public void updateTelemetry(int speed, String traffic) {
-        // No hay TelemetryPanel en RepartidorRutaPanel
     }
 
     @Override
     public void updateState(int state) {
-        // Actualizar estado si es necesario
     }
 
     @Override
     public void showError() {
-        mapContainer.remove(mapPanel);
-        mapContainer.add(errorPanel, BorderLayout.CENTER);
-        mapContainer.revalidate();
-        mapContainer.repaint();
     }
 
     @Override
     public void hideError() {
-        mapContainer.remove(errorPanel);
-        mapContainer.add(mapPanel, BorderLayout.CENTER);
-        mapContainer.revalidate();
-        mapContainer.repaint();
     }
 }

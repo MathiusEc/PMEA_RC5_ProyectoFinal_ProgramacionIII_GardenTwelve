@@ -14,9 +14,15 @@ public class EnvioView {
         this.sc = sc;
     }
 
-    /** Solicita el destino del envío al usuario */
-    public String pedirDestino() {
-        System.out.print("Destino: ");
+    /** Solicita la parroquia de destino del DMQ */
+    public String pedirParroquia() {
+        System.out.print("Parroquia destino (DMQ): ");
+        return sc.nextLine();
+    }
+
+    /** Solicita un punto de referencia opcional */
+    public String pedirReferencia() {
+        System.out.print("Punto de referencia (opcional): ");
         return sc.nextLine();
     }
 

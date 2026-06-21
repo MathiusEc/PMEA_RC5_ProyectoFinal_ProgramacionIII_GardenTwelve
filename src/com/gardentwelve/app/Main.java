@@ -44,9 +44,8 @@ public class Main {
             return;
         }
 
-        if (useDemo) {
-            model.cargarDemo();
-        } else {
+        model.cargarDemo();
+        if (!useDemo) {
             model.cargarCSV();
         }
 

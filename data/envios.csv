@@ -1,4 +1,19 @@
-codigoGuia;cedulaCliente;destino;peso;estado;fechaCreacion;fechaEntrega
-GT-1000;1712345678;Quito Norte - La Carolina;2.5;EN_RUTA;2026-06-18 03:03:31;null
-GT-1001;1798765432;Guayaquil Sur - Urdesa;1.0;EN_DESPACHO;2026-06-18 03:03:31;null
-GT-1002;0912345678;Cuenca Centro - Parque Calderon;5.0;EN_RUTA;2026-06-18 03:03:31;null
+codigoGuia;cedulaCliente;destino;peso;estado;fechaCreacion;fechaEntrega;parroquiaDestino;referenciaDestino
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-06-20 23:45:35;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-06-20 23:45:35;null;San Juan;Mercado Central
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-06-20 23:42:39;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-06-20 23:42:39;null;San Juan;Mercado Central
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-06-20 23:28:29;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-06-20 23:28:29;null;San Juan;Mercado Central
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-06-20 23:27:43;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-06-20 23:27:43;null;San Juan;Mercado Central
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-06-20 23:27:10;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-06-20 23:27:10;null;San Juan;Mercado Central
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-06-20 23:26:44;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-06-20 23:26:44;null;San Juan;Mercado Central
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-06-20 23:26:19;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-06-20 23:26:19;null;San Juan;Mercado Central
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-06-20 23:25:23;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-06-20 23:25:23;null;San Juan;Mercado Central
+GT-1000;1712345678;Quito Norte - La Carolina;2.5;EN_RUTA;2026-06-18 03:03:31;null;;
+GT-1001;1798765432;Guayaquil Sur - Urdesa;1.0;EN_DESPACHO;2026-06-18 03:03:31;null;;

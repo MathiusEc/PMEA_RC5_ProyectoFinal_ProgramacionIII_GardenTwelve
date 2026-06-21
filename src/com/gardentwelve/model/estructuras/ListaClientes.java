@@ -22,11 +22,18 @@ public class ListaClientes {
      * Registra un nuevo cliente en ambas estructuras
      * HashMap: permite busqueda O(1) por cedula
      * ArrayList: permite listado ordenado
+     * No duplica si la cedula ya existe
      * @param cliente El cliente a registrar
      */
     public void registrarCliente(Cliente cliente) {
+        boolean esNuevo = !clientesPorCedula.containsKey(cliente.getCedula());
         clientesPorCedula.put(cliente.getCedula(), cliente);
-        listaClientes.add(cliente);
+        if (esNuevo) {
+            listaClientes.add(cliente);
+        } else {
+            int idx = listaClientes.indexOf(clientesPorCedula.get(cliente.getCedula()));
+            if (idx >= 0) listaClientes.set(idx, cliente);
+        }
     }
 
     /**
@@ -61,6 +68,11 @@ public class ListaClientes {
             return true;
         }
         return false;
+    }
+
+    public void limpiar() {
+        clientesPorCedula.clear();
+        listaClientes.clear();
     }
 
     /** Getters & Setters */

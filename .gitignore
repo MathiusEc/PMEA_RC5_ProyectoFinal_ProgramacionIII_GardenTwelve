@@ -41,6 +41,7 @@ bin/
 .idea/
 *.iml
 *.iws
+AGENTS.md
 
 # Logs
 logs

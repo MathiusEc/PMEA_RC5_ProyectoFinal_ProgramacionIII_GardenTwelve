@@ -8,6 +8,7 @@ import com.gardentwelve.view.gui.HistoryPanel;
 import com.gardentwelve.view.gui.IntentoPanel;
 import com.gardentwelve.view.gui.PaquetePanel;
 import com.gardentwelve.view.gui.RepartidorPanel;
+import com.gardentwelve.view.gui.RutaPanel;
 import com.gardentwelve.view.gui.SidebarPanel;
 import com.gardentwelve.view.gui.ClientePanel;
 import com.gardentwelve.view.gui.theme.GardenTheme;
@@ -42,6 +43,7 @@ public class AdminMainFrame extends JFrame {
     private UsuarioPanel usuarioPanel;
     private VerificacionLegalPanel verificacionLegalPanel;
     private FlotaPanel flotaPanel;
+    private RutaPanel rutaPanel;
 
     public AdminMainFrame(AppModel model) {
         this.model = model;
@@ -91,6 +93,7 @@ public class AdminMainFrame extends JFrame {
         usuarioPanel = new UsuarioPanel(model);
         verificacionLegalPanel = new VerificacionLegalPanel(model);
         flotaPanel = new FlotaPanel(model);
+        rutaPanel = new RutaPanel(model);
 
         envioPanel.setOnSave(this::guardarDatos);
         clientePanel.setOnSave(this::guardarDatos);
@@ -111,6 +114,7 @@ public class AdminMainFrame extends JFrame {
         mainContent.add(usuarioPanel, "Usuarios");
         mainContent.add(verificacionLegalPanel, "Verificacion Legal");
         mainContent.add(flotaPanel, "Flota Vehicular");
+        mainContent.add(rutaPanel, "Rutas DMQ");
 
         rightPanel.add(mainContent, BorderLayout.CENTER);
         add(rightPanel, BorderLayout.CENTER);
@@ -131,6 +135,7 @@ public class AdminMainFrame extends JFrame {
                 "Intentos Fallidos",
                 "Historial",
                 "Rastreo Selectivo",
+                "Rutas DMQ",
                 "Usuarios",
                 "Verificacion Legal",
                 "Flota Vehicular",
