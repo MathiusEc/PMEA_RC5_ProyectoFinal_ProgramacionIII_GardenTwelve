@@ -51,6 +51,10 @@ public class Pila {
         return new ArrayList<>(pila);
     }
 
+    public void limpiar() {
+        pila.clear();
+    }
+
     /** Getters & Setters */
     public int getTamaño() {
         return pila.size();

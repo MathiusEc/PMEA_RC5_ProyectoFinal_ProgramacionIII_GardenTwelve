@@ -31,8 +31,14 @@ public class ListaRepartidores {
      * @param repartidor El repartidor a registrar
      */
     public void registrarRepartidor(Repartidor repartidor) {
+        boolean esNuevo = !repartidoresPorCedula.containsKey(repartidor.getCedula());
         repartidoresPorCedula.put(repartidor.getCedula(), repartidor);
-        listaRepartidores.add(repartidor);
+        if (esNuevo) {
+            listaRepartidores.add(repartidor);
+        } else {
+            int idx = listaRepartidores.indexOf(repartidoresPorCedula.get(repartidor.getCedula()));
+            if (idx >= 0) listaRepartidores.set(idx, repartidor);
+        }
     }
 
     /**
@@ -67,6 +73,11 @@ public class ListaRepartidores {
             return true;
         }
         return false;
+    }
+
+    public void limpiar() {
+        repartidoresPorCedula.clear();
+        listaRepartidores.clear();
     }
 
     /** Getters & Setters */

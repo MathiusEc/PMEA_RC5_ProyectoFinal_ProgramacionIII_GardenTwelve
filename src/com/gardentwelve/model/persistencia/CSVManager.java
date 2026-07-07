@@ -22,6 +22,11 @@ public class CSVManager {
     private static final String ARCHIVO_VEHICULOS = DIR_DATOS + "/vehiculos.csv";
     private static final String SEPARADOR = ";";
 
+    private static String safeFormat(java.time.LocalDateTime dateTime) {
+        String formatted = DateUtils.format(dateTime);
+        return formatted != null ? formatted : "";
+    }
+
     public static void cargar(AppModel model) {
         try {
             Files.createDirectories(Path.of(DIR_DATOS));
@@ -38,6 +43,10 @@ public class CSVManager {
         cargarIntentosFallidos(model);
         cargarUsuarios(model);
         cargarNotificaciones(model);
+
+        if (model.getListaUsuarios().listarUsuarios().isEmpty()) {
+            generarDatosQuito(model);
+        }
     }
 
     public static void guardar(AppModel model) {
@@ -58,6 +67,85 @@ public class CSVManager {
         guardarNotificaciones(model);
     }
 
+    private static void generarDatosQuito(AppModel model) {
+        // Usuarios base del sistema
+        model.getListaUsuarios().registrarUsuario(new Usuario("admin", "admin123", Rol.ADMIN, ""));
+        model.getListaUsuarios().registrarUsuario(new Usuario("cliente", "cliente123", Rol.CLIENTE, "1712345678"));
+        model.getListaUsuarios().registrarUsuario(new Usuario("repartidor", "rep123", Rol.REPARTIDOR, "1798765432"));
+
+        // Vehiculos de la flota
+        Vehiculo v1 = new Vehiculo("PCX-1234", "Camioneta", "Toyota Hilux");
+        Vehiculo v2 = new Vehiculo("UIO-5678", "Furgon", "Nissan Urvan");
+        model.getListaVehiculos().registrarVehiculo(v1);
+        model.getListaVehiculos().registrarVehiculo(v2);
+
+        // Clientes de prueba
+        Cliente c1 = new Cliente();
+        c1.setCedula("1712345678");
+        c1.setNombre("Juan");
+        c1.setApellido("Perez");
+        c1.setEmail("juan.perez@quito.com");
+        c1.setTelefono("0991234567");
+        model.getListaClientes().registrarCliente(c1);
+
+        Cliente c2 = new Cliente();
+        c2.setCedula("1756781234");
+        c2.setNombre("Maria");
+        c2.setApellido("Gomez");
+        c2.setEmail("maria.gomez@quito.com");
+        c2.setTelefono("0999876543");
+        model.getListaClientes().registrarCliente(c2);
+
+        // Repartidores de prueba
+        Repartidor r1 = new Repartidor("1798765432", "Carlos", "Mena", "LIC-Q001");
+        r1.setVehiculoAsignado(v1);
+        model.getListaRepartidores().registrarRepartidor(r1);
+
+        Repartidor r2 = new Repartidor("1745678912", "Ana", "Vargas", "LIC-Q002");
+        r2.setVehiculoAsignado(v2);
+        model.getListaRepartidores().registrarRepartidor(r2);
+
+        // Paquetes y Envios de prueba con parroquias reales de Quito
+        Paquete p1 = new Paquete("GT-1001", "Documentos legales", 1.5, "Normal");
+        p1.setUrgencia("Alta");
+        model.getMapa().registrar(p1.getCodigoGuia(), p1);
+        Envio e1 = new Envio(c1, p1, "Jipijapa - Mall El Jardin");
+        e1.setCodigoGuia("GT-1001");
+        e1.setParroquiaDestino("Jipijapa");
+        e1.setRepartidor(r1);
+        e1.setEstado(EstadoEnvio.EN_RUTA);
+        e1.setTiempoEstimado(15);
+        e1.setDistancia(7.5);
+        model.getCola().encolar(e1);
+
+        Paquete p2 = new Paquete("GT-1002", "Electrodomesticos fragiles", 5.0, "Fragil");
+        p2.setUrgencia("Media");
+        model.getMapa().registrar(p2.getCodigoGuia(), p2);
+        Envio e2 = new Envio(c2, p2, "San Juan - Mercado Central");
+        e2.setCodigoGuia("GT-1002");
+        e2.setParroquiaDestino("San Juan");
+        e2.setEstado(EstadoEnvio.REGISTRADO);
+        e2.setTiempoEstimado(22);
+        e2.setDistancia(11.0);
+        model.getCola().encolar(e2);
+
+        Paquete p3 = new Paquete("GT-1003", "Indumentaria deportiva", 2.0, "Normal");
+        p3.setUrgencia("Baja");
+        model.getMapa().registrar(p3.getCodigoGuia(), p3);
+        Envio e3 = new Envio(c1, p3, "Solanda - Av. Rodrigo de Chavez");
+        e3.setCodigoGuia("GT-1003");
+        e3.setParroquiaDestino("Solanda");
+        e3.setEstado(EstadoEnvio.EN_DESPACHO);
+        e3.setTiempoEstimado(35);
+        e3.setDistancia(17.5);
+        model.getCola().encolar(e3);
+
+        Envio.setContadorGuias(1004);
+
+        // Guardar toda la base generada
+        guardar(model);
+    }
+
     // ==================== CARGA ====================
 
     private static void cargarClientes(AppModel model) {
@@ -65,6 +153,7 @@ public class CSVManager {
         if (!archivo.exists()) return;
 
         model.getListaClientes().limpiar();
+        java.util.Map<String, Cliente> unicos = new java.util.LinkedHashMap<>();
 
         try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8))) {
             String linea;
@@ -87,6 +176,9 @@ public class CSVManager {
                 c.setTelefono(partes[4].trim());
                 c.setFechaRegistro(DateUtils.parse(partes[5]));
 
+                unicos.put(c.getCedula(), c);
+            }
+            for (Cliente c : unicos.values()) {
                 model.getListaClientes().registrarCliente(c);
             }
             int total = model.getListaClientes().getTotalClientes();
@@ -99,6 +191,9 @@ public class CSVManager {
     private static void cargarRepartidores(AppModel model) {
         File archivo = new File(ARCHIVO_REPARTIDORES);
         if (!archivo.exists()) return;
+
+        model.getListaRepartidores().limpiar();
+        java.util.Map<String, Repartidor> unicos = new java.util.LinkedHashMap<>();
 
         try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8))) {
             String linea;
@@ -130,6 +225,9 @@ public class CSVManager {
                     }
                 }
 
+                unicos.put(r.getCedula(), r);
+            }
+            for (Repartidor r : unicos.values()) {
                 model.getListaRepartidores().registrarRepartidor(r);
             }
             System.out.println("[CSV] Repartidores cargados: " + model.getListaRepartidores().getTotalRepartidores());
@@ -141,6 +239,9 @@ public class CSVManager {
     private static void cargarEnvios(AppModel model) {
         File archivo = new File(ARCHIVO_ENVIOS);
         if (!archivo.exists()) return;
+
+        model.getCola().limpiar();
+        java.util.Map<String, Envio> unicos = new java.util.LinkedHashMap<>();
 
         int maxContador = 1000;
 
@@ -183,7 +284,7 @@ public class CSVManager {
                     e.setReferenciaDestino(partes[8].trim());
                 }
 
-                model.getCola().encolar(e);
+                unicos.put(e.getCodigoGuia(), e);
 
                 // Actualizar contador
                 String numStr = codigoGuia.replace("GT-", "");
@@ -191,6 +292,9 @@ public class CSVManager {
                     int num = Integer.parseInt(numStr);
                     if (num >= maxContador) maxContador = num + 1;
                 } catch (NumberFormatException ignored) {}
+            }
+            for (Envio e : unicos.values()) {
+                model.getCola().encolar(e);
             }
             Envio.setContadorGuias(maxContador);
             int total = model.getCola().listarTodos().size();
@@ -203,6 +307,9 @@ public class CSVManager {
     private static void cargarPaquetes(AppModel model) {
         File archivo = new File(ARCHIVO_PAQUETES);
         if (!archivo.exists()) return;
+
+        model.getMapa().limpiar();
+        java.util.Map<String, Paquete> unicos = new java.util.LinkedHashMap<>();
 
         try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8))) {
             String linea;
@@ -224,7 +331,13 @@ public class CSVManager {
                 }
                 p.setTipoManejo(partes[3].trim());
                 p.setFechaRegistro(DateUtils.parse(partes[4]));
+                if (partes.length >= 6 && !partes[5].isBlank()) {
+                    p.setUrgencia(partes[5].trim());
+                }
 
+                unicos.put(p.getCodigoGuia(), p);
+            }
+            for (Paquete p : unicos.values()) {
                 model.getMapa().registrar(p.getCodigoGuia(), p);
             }
             System.out.println("[CSV] Paquetes cargados: " + model.getMapa().getTotalPaquetes());
@@ -236,6 +349,9 @@ public class CSVManager {
     private static void cargarIntentosFallidos(AppModel model) {
         File archivo = new File(ARCHIVO_INTENTOS);
         if (!archivo.exists()) return;
+
+        model.getPila().limpiar();
+        java.util.Map<String, IntentoFallido> unicos = new java.util.LinkedHashMap<>();
 
         try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8))) {
             String linea;
@@ -253,6 +369,9 @@ public class CSVManager {
                 intento.setFecha(DateUtils.parse(partes[2]));
                 intento.setNotas(partes[3].trim());
 
+                unicos.put(intento.getCodigoGuia() + "_" + intento.getFecha().toString(), intento);
+            }
+            for (IntentoFallido intento : unicos.values()) {
                 model.getPila().apilar(intento);
             }
             int total = model.getPila().getTamaño();
@@ -276,7 +395,7 @@ public class CSVManager {
                         c.getApellido(),
                         c.getEmail(),
                         c.getTelefono(),
-                        DateUtils.format(c.getFechaRegistro())));
+                        safeFormat(c.getFechaRegistro())));
                 bw.newLine();
             }
             System.out.println("[CSV] Clientes guardados: " + model.getListaClientes().getTotalClientes());
@@ -298,7 +417,7 @@ public class CSVManager {
                         r.getApellido(),
                         r.getLicencia(),
                         r.getEstado().toString(),
-                        DateUtils.format(r.getUltimaActualizacion()),
+                        safeFormat(r.getUltimaActualizacion()),
                         placa));
                 bw.newLine();
             }
@@ -320,8 +439,8 @@ public class CSVManager {
                         e.getDestino(),
                         String.valueOf(e.getPeso()),
                         e.getEstado().toString(),
-                        DateUtils.format(e.getFechaCreacion()),
-                        DateUtils.format(e.getFechaEntrega()),
+                        safeFormat(e.getFechaCreacion()),
+                        safeFormat(e.getFechaEntrega()),
                         e.getParroquiaDestino() != null ? e.getParroquiaDestino() : "",
                         e.getReferenciaDestino() != null ? e.getReferenciaDestino() : ""));
                 bw.newLine();
@@ -336,15 +455,16 @@ public class CSVManager {
     private static void guardarPaquetes(AppModel model) {
         try (BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(
                 new FileOutputStream(ARCHIVO_PAQUETES), StandardCharsets.UTF_8))) {
-            bw.write("codigoGuia;descripcion;peso;tipoManejo;fechaRegistro");
+            bw.write("codigoGuia;descripcion;peso;tipoManejo;fechaRegistro;urgencia");
             bw.newLine();
             for (Paquete p : model.getMapa().listarTodos()) {
                 bw.write(String.join(SEPARADOR,
                         p.getCodigoGuia(),
-                        p.getDescripcion(),
+                        p.getDescripcion() != null ? p.getDescripcion() : "",
                         String.valueOf(p.getPeso()),
-                        p.getTipoManejo(),
-                        DateUtils.format(p.getFechaRegistro())));
+                        p.getTipoManejo() != null ? p.getTipoManejo() : "",
+                        safeFormat(p.getFechaRegistro()),
+                        p.getUrgencia() != null ? p.getUrgencia() : "Media"));
                 bw.newLine();
             }
             System.out.println("[CSV] Paquetes guardados: " + model.getMapa().getTotalPaquetes());
@@ -363,7 +483,7 @@ public class CSVManager {
                 bw.write(String.join(SEPARADOR,
                         f.getCodigoGuia(),
                         f.getMotivo(),
-                        DateUtils.format(f.getFecha()),
+                        safeFormat(f.getFecha()),
                         f.getNotas()));
                 bw.newLine();
             }
@@ -376,6 +496,9 @@ public class CSVManager {
     private static void cargarUsuarios(AppModel model) {
         File archivo = new File(ARCHIVO_USUARIOS);
         if (!archivo.exists()) return;
+
+        model.getListaUsuarios().limpiar();
+        java.util.Map<String, Usuario> unicos = new java.util.LinkedHashMap<>();
 
         try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8))) {
             String linea;
@@ -397,6 +520,9 @@ public class CSVManager {
                 }
                 u.setCedulaAsociada(partes[3].trim());
 
+                unicos.put(u.getUsername(), u);
+            }
+            for (Usuario u : unicos.values()) {
                 model.getListaUsuarios().registrarUsuario(u);
             }
             System.out.println("[CSV] Usuarios cargados: " + model.getListaUsuarios().getTotalUsuarios());
@@ -428,6 +554,9 @@ public class CSVManager {
         File archivo = new File(ARCHIVO_NOTIFICACIONES);
         if (!archivo.exists()) return;
 
+        model.getListaNotificaciones().limpiar();
+        java.util.Map<String, Notificacion> unicos = new java.util.LinkedHashMap<>();
+
         try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8))) {
             String linea;
             boolean esHeader = true;
@@ -447,6 +576,9 @@ public class CSVManager {
                     n.setLeido(Boolean.parseBoolean(partes[4].trim()));
                 }
 
+                unicos.put(n.getCodigoGuia() + "_" + n.getFecha().toString(), n);
+            }
+            for (Notificacion n : unicos.values()) {
                 model.getListaNotificaciones().agregarNotificacion(n);
             }
             System.out.println("[CSV] Notificaciones cargadas: " + model.getListaNotificaciones().obtenerTodas().size());
@@ -465,7 +597,7 @@ public class CSVManager {
                         n.getCodigoGuia(),
                         n.getClienteCedula(),
                         n.getMensaje(),
-                        DateUtils.format(n.getFecha()),
+                        safeFormat(n.getFecha()),
                         String.valueOf(n.isLeido())));
                 bw.newLine();
             }
@@ -477,6 +609,9 @@ public class CSVManager {
     private static void cargarVehiculos(AppModel model) {
         File archivo = new File(ARCHIVO_VEHICULOS);
         if (!archivo.exists()) return;
+
+        model.getListaVehiculos().limpiar();
+        java.util.Map<String, Vehiculo> unicos = new java.util.LinkedHashMap<>();
 
         try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8))) {
             String linea;
@@ -503,6 +638,9 @@ public class CSVManager {
                 } catch (IllegalArgumentException e) {
                     v.setEstado(EstadoVehiculo.ACTIVO);
                 }
+                unicos.put(v.getPlaca(), v);
+            }
+            for (Vehiculo v : unicos.values()) {
                 model.getListaVehiculos().registrarVehiculo(v);
             }
             System.out.println("[CSV] Vehiculos cargados: " + model.getListaVehiculos().listarVehiculos().size());
@@ -522,7 +660,7 @@ public class CSVManager {
                         v.getTipo(),
                         v.getModelo(),
                         String.valueOf(v.getKilometraje()),
-                        DateUtils.format(v.getFechaMantenimiento()),
+                        safeFormat(v.getFechaMantenimiento()),
                         v.getEstado().toString()));
                 bw.newLine();
             }

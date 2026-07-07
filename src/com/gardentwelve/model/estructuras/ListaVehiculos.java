@@ -26,6 +26,10 @@ public class ListaVehiculos {
         return null;
     }
 
+    public void limpiar() {
+        vehiculos.clear();
+    }
+
     public List<Vehiculo> listarVehiculos() {
         return new ArrayList<>(vehiculos);
     }

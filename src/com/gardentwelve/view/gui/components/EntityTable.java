@@ -130,11 +130,12 @@ public class EntityTable extends JPanel {
     public void setOnEliminar(Runnable r) { this.onEliminar = r; }
     public void setOnRefrescar(Runnable r) { this.onRefrescar = r; }
 
-    public void agregarBoton(String texto, Runnable callback) {
+    public GardenButton agregarBoton(String texto, Runnable callback) {
         GardenButton btn = new GardenButton(texto);
         btn.setPreferredSize(new Dimension(130, 32));
         btn.addActionListener(e -> callback.run());
         panelBotones.add(btn);
+        return btn;
     }
 
     public void agregarFila(Object[] fila) {

@@ -15,9 +15,12 @@ import javax.swing.BoxLayout;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.List;
 
 public class AdminMapPanel extends JPanel {
@@ -30,6 +33,7 @@ public class AdminMapPanel extends JPanel {
     private ErrorPanel errorPanel;
     private JPanel mapContainer;
     private List<Envio> envios;
+    private Timer refresher;
 
     public AdminMapPanel(AppModel model) {
         this.model = model;
@@ -102,6 +106,13 @@ public class AdminMapPanel extends JPanel {
         add(centerPanel, BorderLayout.CENTER);
 
         actualizarSelector();
+
+        refresher = new Timer(3000, e -> {
+            if (model.getCola().listarTodos().size() != envios.size()) {
+                actualizarSelector();
+            }
+        });
+        refresher.start();
     }
 
     public void actualizarSelector() {

@@ -18,17 +18,23 @@ import java.util.function.Consumer;
 public class SidebarPanel extends JPanel {
 
     private Consumer<String> onNavigate;
+    private Runnable onLogout;
     private JPanel currentActiveItem;
 
     public SidebarPanel(Consumer<String> onNavigate) {
-        this(onNavigate, new String[]{
+        this(onNavigate, null, new String[]{
             "Rastreo Activo", "Panel General", "Envios", "Historial",
             "Clientes", "Repartidores", "Paquetes", "Intentos Fallidos", "Configuracion"
         });
     }
 
     public SidebarPanel(Consumer<String> onNavigate, String[] menuOptions) {
+        this(onNavigate, null, menuOptions);
+    }
+
+    public SidebarPanel(Consumer<String> onNavigate, Runnable onLogout, String[] menuOptions) {
         this.onNavigate = onNavigate;
+        this.onLogout = onLogout;
         setLayout(new BorderLayout());
         setBackground(GardenTheme.COLOR_FONDO_PRINCIPAL);
         setPreferredSize(new Dimension(240, 0));
@@ -75,9 +81,8 @@ public class SidebarPanel extends JPanel {
         logoutLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(SidebarPanel.this);
-                if (window != null) {
-                    window.dispatchEvent(new WindowEvent(window, WindowEvent.WINDOW_CLOSING));
+                if (onLogout != null) {
+                    onLogout.run();
                 }
             }
         });

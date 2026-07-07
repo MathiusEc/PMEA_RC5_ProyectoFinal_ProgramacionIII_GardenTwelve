@@ -36,9 +36,25 @@ public class RepartidorEntregasPanel extends JPanel {
         add(titulo, BorderLayout.NORTH);
 
         tabla = new EntityTable(new String[]{"Guia", "Destino", "Peso", "Estado", "Fecha"});
-        tabla.agregarBoton("Marcar Entregado", this::marcarEntregado);
-        tabla.agregarBoton("Marcar Fallido", this::marcarFallido);
+        javax.swing.JButton btnEntregado = tabla.agregarBoton("Marcar Entregado", this::marcarEntregado);
+        javax.swing.JButton btnFallido = tabla.agregarBoton("Marcar Fallido", this::marcarFallido);
         tabla.setOnRefrescar(this::actualizar);
+
+        tabla.getTabla().getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int fila = tabla.getFilaSeleccionada();
+                if (fila >= 0) {
+                    String estado = (String) tabla.getValor(fila, 3);
+                    boolean deshabilitar = estado.equalsIgnoreCase(EstadoEnvio.ENTREGADO.getDescripcion()) ||
+                                           estado.equalsIgnoreCase(EstadoEnvio.FALLIDO.getDescripcion());
+                    btnEntregado.setEnabled(!deshabilitar);
+                    btnFallido.setEnabled(!deshabilitar);
+                } else {
+                    btnEntregado.setEnabled(true);
+                    btnFallido.setEnabled(true);
+                }
+            }
+        });
 
         add(tabla, BorderLayout.CENTER);
         actualizar();
@@ -102,6 +118,7 @@ public class RepartidorEntregasPanel extends JPanel {
         tabla.limpiar();
         if (repartidor == null) return;
 
+        autoAsignarEnvios();
         List<Envio> enviosAsignados = obtenerEnviosAsignados();
         for (Envio e : enviosAsignados) {
             tabla.agregarFila(new Object[]{
@@ -124,17 +141,22 @@ public class RepartidorEntregasPanel extends JPanel {
             }
         }
 
-        // Si no tiene asignaciones, mostrar los primeros envios en ruta como demo
-        if (asignados.isEmpty()) {
-            for (Envio e : todosEnvios) {
-                if (e.getEstado() == EstadoEnvio.EN_RUTA || e.getEstado() == EstadoEnvio.EN_DESPACHO) {
+        return asignados;
+    }
+
+    private void autoAsignarEnvios() {
+        if (!obtenerEnviosAsignados().isEmpty()) return;
+
+        List<Envio> todosEnvios = model.getCola().listarTodos();
+        int asignados = 0;
+        for (Envio e : todosEnvios) {
+            if (e.getEstado() == EstadoEnvio.EN_RUTA || e.getEstado() == EstadoEnvio.EN_DESPACHO) {
+                if (e.getRepartidor() == null) {
                     e.setRepartidor(repartidor);
-                    asignados.add(e);
-                    if (asignados.size() >= 3) break;
+                    asignados++;
+                    if (asignados >= 3) break;
                 }
             }
         }
-
-        return asignados;
     }
 }

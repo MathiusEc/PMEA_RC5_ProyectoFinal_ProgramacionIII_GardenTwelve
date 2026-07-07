@@ -31,6 +31,7 @@ public class ClienteMainFrame extends JFrame {
     private JLabel lblGuardado;
 
     private ClienteTrackingPanel trackingPanel;
+    private ClientePedidoPanel pedidoPanel;
     private ClienteHistorialPanel historialPanel;
     private ClienteRecompensaPanel recompensaPanel;
     private ClienteNotificacionPanel notificacionPanel;
@@ -62,7 +63,7 @@ public class ClienteMainFrame extends JFrame {
         getContentPane().setBackground(GardenTheme.COLOR_FONDO_PRINCIPAL);
         setLayout(new BorderLayout());
 
-        SidebarPanel sidebar = new SidebarPanel(this::navigate, obtenerOpcionesMenu());
+        SidebarPanel sidebar = new SidebarPanel(this::navigate, this::cerrarSesion, obtenerOpcionesMenu());
         add(sidebar, BorderLayout.WEST);
 
         JPanel rightPanel = new JPanel(new BorderLayout());
@@ -75,11 +76,13 @@ public class ClienteMainFrame extends JFrame {
         mainContent.setOpaque(false);
 
         trackingPanel = new ClienteTrackingPanel(model, cliente);
+        pedidoPanel = new ClientePedidoPanel(model, cliente);
         historialPanel = new ClienteHistorialPanel(model, cliente);
         recompensaPanel = new ClienteRecompensaPanel(model, cliente);
         notificacionPanel = new ClienteNotificacionPanel(model, cliente);
 
         mainContent.add(trackingPanel, "Mi Paquete");
+        mainContent.add(pedidoPanel, "Nuevo Pedido");
         mainContent.add(historialPanel, "Historial");
         mainContent.add(recompensaPanel, "Recompensas");
         mainContent.add(notificacionPanel, "Notificaciones");
@@ -130,6 +133,7 @@ public class ClienteMainFrame extends JFrame {
     private String[] obtenerOpcionesMenu() {
         return new String[]{
                 "Mi Paquete",
+                "Nuevo Pedido",
                 "Historial",
                 "Recompensas",
                 "Notificaciones"
@@ -174,21 +178,8 @@ public class ClienteMainFrame extends JFrame {
                 BorderFactory.createEmptyBorder(4, 10, 4, 10)
         ));
 
-        JButton btnCerrarSesion = new JButton("Cerrar Sesion");
-        btnCerrarSesion.setBackground(GardenTheme.COLOR_ALERTA);
-        btnCerrarSesion.setForeground(GardenTheme.COLOR_FONDO_PRINCIPAL);
-        btnCerrarSesion.setFont(GardenTheme.FONT_BOLD);
-        btnCerrarSesion.setFocusPainted(false);
-        btnCerrarSesion.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
-        btnCerrarSesion.addActionListener(e -> {
-            model.guardarCSV();
-            dispose();
-            Main.mostrarLogin(model);
-        });
-
         rightPanel.add(lblGuardado);
         rightPanel.add(clienteLabel);
-        rightPanel.add(btnCerrarSesion);
         rightPanel.add(rolLabel);
         headerPanel.add(rightPanel, BorderLayout.EAST);
 
@@ -196,14 +187,25 @@ public class ClienteMainFrame extends JFrame {
     }
 
     private void navigate(String screenName) {
+        model.cargarCSV();
         cardLayout.show(mainContent, screenName);
+        refrescarPaneles();
     }
 
     public void refrescarPaneles() {
         trackingPanel.actualizar();
+        pedidoPanel.repaint();
         historialPanel.actualizar();
         recompensaPanel.actualizar();
         notificacionPanel.actualizar();
+    }
+
+    private void cerrarSesion() {
+        model.guardarCSV();
+        dispose();
+        AppModel nuevoModel = new AppModel();
+        nuevoModel.cargarCSV();
+        Main.mostrarLogin(nuevoModel);
     }
 
     public void guardarDatos() {

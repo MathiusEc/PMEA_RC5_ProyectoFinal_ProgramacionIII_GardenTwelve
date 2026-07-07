@@ -32,7 +32,7 @@ public class PaquetePanel extends JPanel {
         titulo.setForeground(GardenTheme.COLOR_TEXTO_PRINCIPAL);
         add(titulo, BorderLayout.NORTH);
 
-        tabla = new EntityTable(new String[]{"Codigo Guia", "Descripcion", "Peso", "Tipo Manejo"});
+        tabla = new EntityTable(new String[]{"Codigo Guia", "Descripcion", "Peso", "Tipo Manejo", "Urgencia"});
         tabla.agregarBoton("Registrar", this::registrarPaquete);
         tabla.agregarBoton("Eliminar", this::eliminarPaquete);
         tabla.setOnRefrescar(this::actualizarTabla);
@@ -98,9 +98,10 @@ public class PaquetePanel extends JPanel {
         for (Paquete p : model.getMapa().listarTodos()) {
             tabla.agregarFila(new Object[]{
                     p.getCodigoGuia(),
-                    p.getDescripcion(),
+                    p.getDescripcion() != null ? p.getDescripcion() : "",
                     p.getPeso() + " kg",
-                    p.getTipoManejo()
+                    p.getTipoManejo() != null ? p.getTipoManejo() : "Normal",
+                    p.getUrgencia() != null ? p.getUrgencia() : "Media"
             });
         }
     }

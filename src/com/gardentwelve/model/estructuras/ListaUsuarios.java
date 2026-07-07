@@ -59,6 +59,11 @@ public class ListaUsuarios {
         return usuariosPorUsername.containsKey(username);
     }
 
+    public void limpiar() {
+        usuariosPorUsername.clear();
+        listaUsuarios.clear();
+    }
+
     public int getTotalUsuarios() {
         return listaUsuarios.size();
     }

@@ -61,7 +61,7 @@ public class RepartidorMainFrame extends JFrame {
         getContentPane().setBackground(GardenTheme.COLOR_FONDO_PRINCIPAL);
         setLayout(new BorderLayout());
 
-        SidebarPanel sidebar = new SidebarPanel(this::navigate, obtenerOpcionesMenu());
+        SidebarPanel sidebar = new SidebarPanel(this::navigate, this::cerrarSesion, obtenerOpcionesMenu());
         add(sidebar, BorderLayout.WEST);
 
         JPanel rightPanel = new JPanel(new BorderLayout());
@@ -145,21 +145,8 @@ public class RepartidorMainFrame extends JFrame {
                 BorderFactory.createEmptyBorder(4, 10, 4, 10)
         ));
 
-        JButton btnCerrarSesion = new JButton("Cerrar Sesion");
-        btnCerrarSesion.setBackground(GardenTheme.COLOR_ALERTA);
-        btnCerrarSesion.setForeground(GardenTheme.COLOR_FONDO_PRINCIPAL);
-        btnCerrarSesion.setFont(GardenTheme.FONT_BOLD);
-        btnCerrarSesion.setFocusPainted(false);
-        btnCerrarSesion.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
-        btnCerrarSesion.addActionListener(e -> {
-            model.guardarCSV();
-            dispose();
-            Main.mostrarLogin(model);
-        });
-
         rightPanel.add(lblGuardado);
         rightPanel.add(repartidorLabel);
-        rightPanel.add(btnCerrarSesion);
         rightPanel.add(rolLabel);
         headerPanel.add(rightPanel, BorderLayout.EAST);
 
@@ -167,7 +154,9 @@ public class RepartidorMainFrame extends JFrame {
     }
 
     private void navigate(String screenName) {
+        model.cargarCSV();
         cardLayout.show(mainContent, screenName);
+        refrescarPaneles();
     }
 
     public void refrescarPaneles() {
@@ -176,6 +165,14 @@ public class RepartidorMainFrame extends JFrame {
         intentosPanel.actualizarTabla();
         saturacionPanel.actualizar();
         rutaPanel.actualizar();
+    }
+
+    private void cerrarSesion() {
+        model.guardarCSV();
+        dispose();
+        AppModel nuevoModel = new AppModel();
+        nuevoModel.cargarCSV();
+        Main.mostrarLogin(nuevoModel);
     }
 
     public void guardarDatos() {

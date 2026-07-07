@@ -18,6 +18,8 @@ public class Envio {
     private String parroquiaDestino;
     private String referenciaDestino;
     private double peso;
+    private double distancia = 15.0;
+    private int tiempoEstimado = 30;
     private static int contadorGuias = 1000;
     private static java.util.function.Consumer<Envio> onEstadoCambiadoListener;
 
@@ -173,6 +175,22 @@ public class Envio {
 
     public void setPeso(double peso) {
         this.peso = peso;
+    }
+
+    public double getDistancia() {
+        return distancia;
+    }
+
+    public void setDistancia(double distancia) {
+        this.distancia = distancia;
+    }
+
+    public int getTiempoEstimado() {
+        return tiempoEstimado;
+    }
+
+    public void setTiempoEstimado(int tiempoEstimado) {
+        this.tiempoEstimado = tiempoEstimado;
     }
 
     @Override

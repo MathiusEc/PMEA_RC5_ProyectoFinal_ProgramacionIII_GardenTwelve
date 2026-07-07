@@ -1,4 +1,4 @@
-codigoGuia;descripcion;peso;tipoManejo;fechaRegistro
-GT-1001;Ropa y Accesorios;1.0;Normal;2026-06-18 03:03:31
-GT-1002;Libros Universitarios;5.0;Normal;2026-06-18 03:03:31
-GT-1000;Electrónicos - Laptop;2.5;Fragil;2026-06-18 03:03:31
+codigoGuia;descripcion;peso;tipoManejo;fechaRegistro;urgencia
+GT-1001;Ropa y Accesorios;1.0;Normal;2026-07-06 22:24:10;Media
+GT-1000;Electrónicos - Laptop;2.5;Fragil;2026-07-06 22:24:10;Media
+PKG-1783394744398;Consoladores;1.0;Normal;2026-07-06 22:25:44;Alta

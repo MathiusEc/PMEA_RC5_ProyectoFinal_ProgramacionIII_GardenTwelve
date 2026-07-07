@@ -52,6 +52,10 @@ public class Cola {
         return new ArrayList<>(cola);
     }
 
+    public void limpiar() {
+        cola.clear();
+    }
+
     /** Getters & Setters */
     public int getTamaño() {
         return cola.size();

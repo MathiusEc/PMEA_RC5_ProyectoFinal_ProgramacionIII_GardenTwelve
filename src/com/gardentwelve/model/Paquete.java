@@ -11,6 +11,7 @@ public class Paquete {
     private String descripcion;
     private double peso;
     private String tipoManejo;    // "Frágil", "Prioridad", "Normal"
+    private String urgencia = "Media"; // "Alta", "Media", "Baja"
     private LocalDateTime fechaRegistro;
 
     /** Constructors & Destructors */
@@ -59,6 +60,14 @@ public class Paquete {
         this.tipoManejo = tipoManejo;
     }
 
+    public String getUrgencia() {
+        return urgencia;
+    }
+
+    public void setUrgencia(String urgencia) {
+        this.urgencia = urgencia;
+    }
+
     public LocalDateTime getFechaRegistro() {
         return fechaRegistro;
     }
@@ -69,7 +78,7 @@ public class Paquete {
 
     @Override
     public String toString() {
-        return "Paquete{" + codigoGuia + ", " + descripcion + ", " + peso + "kg}";
+        return "Paquete{" + codigoGuia + ", " + descripcion + ", " + peso + "kg, Urgencia:" + urgencia + "}";
     }
 
     @Override

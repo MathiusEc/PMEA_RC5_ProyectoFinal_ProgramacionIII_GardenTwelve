@@ -1,7 +1,6 @@
 package com.gardentwelve.view.gui;
 
 import com.gardentwelve.app.AppModel;
-import com.gardentwelve.model.Rol;
 import com.gardentwelve.model.Usuario;
 import com.gardentwelve.view.gui.components.GardenButton;
 import com.gardentwelve.view.gui.components.GardenCard;
@@ -14,10 +13,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.util.function.Consumer;
 
 public class LoginPanel extends JPanel {
@@ -31,15 +31,12 @@ public class LoginPanel extends JPanel {
     public LoginPanel(AppModel model, Consumer<Usuario> onLoginSuccess) {
         this.model = model;
         this.onLoginSuccess = onLoginSuccess;
-        setLayout(new BorderLayout());
-        setBackground(GardenTheme.COLOR_FONDO_PRINCIPAL);
-
-        JPanel centerWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
-        centerWrapper.setOpaque(false);
+        setLayout(new GridBagLayout());
+        setBackground(Color.decode("#1E222B"));
 
         GardenCard loginCard = new GardenCard(20);
-        loginCard.setPreferredSize(new Dimension(400, 350));
-        loginCard.setMaximumSize(new Dimension(400, 350));
+        loginCard.setPreferredSize(new Dimension(420, 380));
+        loginCard.setMaximumSize(new Dimension(420, 380));
         loginCard.setLayout(new BoxLayout(loginCard, BoxLayout.Y_AXIS));
         loginCard.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
 
@@ -61,10 +58,10 @@ public class LoginPanel extends JPanel {
         txtUsername = new JTextField();
         txtUsername.setFont(GardenTheme.FONT_REGULAR);
         txtUsername.setForeground(GardenTheme.COLOR_TEXTO_PRINCIPAL);
-        txtUsername.setBackground(GardenTheme.COLOR_FONDO_PRINCIPAL);
+        txtUsername.setBackground(Color.decode("#1E222B"));
         txtUsername.setCaretColor(GardenTheme.COLOR_VERDE_PRIMARIO);
         txtUsername.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(GardenTheme.COLOR_RUTA_INACTIVA),
+                BorderFactory.createLineBorder(Color.decode("#61AFEF")),
                 BorderFactory.createEmptyBorder(8, 10, 8, 10)));
         txtUsername.setMaximumSize(new Dimension(340, 35));
         txtUsername.setAlignmentX(LEFT_ALIGNMENT);
@@ -77,10 +74,10 @@ public class LoginPanel extends JPanel {
         txtPassword = new JPasswordField();
         txtPassword.setFont(GardenTheme.FONT_REGULAR);
         txtPassword.setForeground(GardenTheme.COLOR_TEXTO_PRINCIPAL);
-        txtPassword.setBackground(GardenTheme.COLOR_FONDO_PRINCIPAL);
+        txtPassword.setBackground(Color.decode("#1E222B"));
         txtPassword.setCaretColor(GardenTheme.COLOR_VERDE_PRIMARIO);
         txtPassword.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(GardenTheme.COLOR_RUTA_INACTIVA),
+                BorderFactory.createLineBorder(Color.decode("#61AFEF")),
                 BorderFactory.createEmptyBorder(8, 10, 8, 10)));
         txtPassword.setMaximumSize(new Dimension(340, 35));
         txtPassword.setAlignmentX(LEFT_ALIGNMENT);
@@ -112,16 +109,30 @@ public class LoginPanel extends JPanel {
         loginCard.add(Box.createVerticalStrut(10));
         loginCard.add(btnLogin);
 
-        centerWrapper.add(loginCard);
-        add(centerWrapper, BorderLayout.CENTER);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 1.0;
+        gbc.weighty = 1.0;
+        gbc.anchor = GridBagConstraints.CENTER;
+        gbc.fill = GridBagConstraints.NONE;
 
-        JPanel hintPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        JPanel wrapperPanel = new JPanel();
+        wrapperPanel.setLayout(new BoxLayout(wrapperPanel, BoxLayout.Y_AXIS));
+        wrapperPanel.setOpaque(false);
+        wrapperPanel.add(loginCard);
+
+        JPanel hintPanel = new JPanel();
         hintPanel.setOpaque(false);
         JLabel hintLabel = new JLabel("Demo: admin/admin | cliente1/1234 | repartidor1/5678");
         hintLabel.setFont(GardenTheme.FONT_REGULAR);
         hintLabel.setForeground(GardenTheme.COLOR_TEXTO_SECUNDARIO);
         hintPanel.add(hintLabel);
-        add(hintPanel, BorderLayout.SOUTH);
+
+        wrapperPanel.add(Box.createVerticalStrut(15));
+        wrapperPanel.add(hintPanel);
+
+        add(wrapperPanel, gbc);
     }
 
     private void intentarLogin() {

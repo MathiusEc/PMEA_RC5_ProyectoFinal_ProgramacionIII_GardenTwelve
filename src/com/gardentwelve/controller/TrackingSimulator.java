@@ -60,15 +60,15 @@ public class TrackingSimulator {
         if (timer != null) {
             timer.stop();
         }
-        currentState = 0;
+        currentState = 1;
         progress = 0.0;
-        speed = 0;
-        traffic = "Esperando";
+        speed = baseSpeed;
+        traffic = "Despejado";
         ticks = 0;
 
         target.updateProgress(0.0);
-        target.updateTelemetry(0, "Esperando");
-        target.updateState(0);
+        target.updateTelemetry(speed, traffic);
+        target.updateState(1);
         target.hideError();
     }
 

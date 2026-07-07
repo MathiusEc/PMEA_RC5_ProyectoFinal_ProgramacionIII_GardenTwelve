@@ -59,6 +59,10 @@ public class Mapa {
         return new ArrayList<>(mapaPaquetes.values());
     }
 
+    public void limpiar() {
+        mapaPaquetes.clear();
+    }
+
     /** Getters & Setters */
     public int getTotalPaquetes() {
         return mapaPaquetes.size();

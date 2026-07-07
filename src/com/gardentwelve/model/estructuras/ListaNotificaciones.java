@@ -20,6 +20,10 @@ public class ListaNotificaciones {
         notificarListeners(n);
     }
 
+    public void limpiar() {
+        notificaciones.clear();
+    }
+
     public List<Notificacion> obtenerTodas() {
         return new ArrayList<>(notificaciones);
     }

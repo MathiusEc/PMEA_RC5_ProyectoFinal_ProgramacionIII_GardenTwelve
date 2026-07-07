@@ -1,12 +1,10 @@
 package com.gardentwelve.view.gui;
 
 import com.gardentwelve.app.AppModel;
-import com.gardentwelve.model.Cliente;
 import com.gardentwelve.model.Envio;
 import com.gardentwelve.model.EstadoEnvio;
 import com.gardentwelve.model.estructuras.NodoParroquia;
 import com.gardentwelve.model.util.DateUtils;
-import com.gardentwelve.view.gui.components.EntityFormDialog;
 import com.gardentwelve.view.gui.components.EntityTable;
 import com.gardentwelve.view.gui.components.ToastNotification;
 import com.gardentwelve.view.gui.theme.GardenTheme;
@@ -14,14 +12,12 @@ import com.gardentwelve.view.gui.theme.GardenTheme;
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class EnvioPanel extends JPanel {
 
     private final AppModel model;
     private final EntityTable tabla;
     private Runnable onSave;
-    private String[] parroquiasDMQ;
 
     public void setOnSave(Runnable onSave) { this.onSave = onSave; }
 
@@ -33,21 +29,12 @@ public class EnvioPanel extends JPanel {
         setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
 
-        // Cargar lista de parroquias DMQ (excluyendo Iñaquito)
-        List<NodoParroquia> nodos = model.getGrafoParroquias().getTodosNodos();
-        nodos.sort((a, b) -> a.getNombre().compareTo(b.getNombre()));
-        parroquiasDMQ = nodos.stream()
-                .filter(n -> !n.getNombre().equals("Iñaquito"))
-                .map(NodoParroquia::getNombre)
-                .toArray(String[]::new);
-
         JLabel titulo = new JLabel("Gestion de Envios (Cola FIFO)");
         titulo.setFont(GardenTheme.FONT_TITLE);
         titulo.setForeground(GardenTheme.COLOR_TEXTO_PRINCIPAL);
         add(titulo, BorderLayout.NORTH);
 
         tabla = new EntityTable(new String[]{"Codigo Guia", "Cliente", "Destino", "Parroquia", "Peso", "Estado", "Fecha"});
-        tabla.agregarBoton("Encolar Envio", this::encolarEnvio);
         tabla.agregarBoton("Despachar", this::despacharEnvio);
         tabla.agregarBoton("Ver Detalles", this::verDetalles);
         tabla.setOnRefrescar(this::actualizarTabla);
@@ -56,54 +43,32 @@ public class EnvioPanel extends JPanel {
         actualizarTabla();
     }
 
-    private void encolarEnvio() {
-        EntityFormDialog.FieldDef[] campos = {
-                new EntityFormDialog.FieldDef("Cedula Cliente", EntityFormDialog.TipoCampo.TEXT),
-                new EntityFormDialog.FieldDef("Parroquia Destino", EntityFormDialog.TipoCampo.COMBO, parroquiasDMQ),
-                new EntityFormDialog.FieldDef("Punto de Referencia", EntityFormDialog.TipoCampo.TEXT),
-                new EntityFormDialog.FieldDef("Peso", EntityFormDialog.TipoCampo.NUMBER)
-        };
+    private void despacharEnvio() {
+        int fila = tabla.getFilaSeleccionada();
+        if (fila < 0) {
+            ToastNotification.mostrar(this, "Seleccione un envio de la tabla para despachar",
+                    ToastNotification.Tipo.WARNING);
+            return;
+        }
 
-        EntityFormDialog.Resultado r = EntityFormDialog.mostrar(this, "Encolar Nuevo Envio", campos);
-        if (r != null && r.aceptado) {
-            try {
-                String cedulaCliente = r.valores.get("Cedula Cliente");
-                Cliente cliente = model.getListaClientes().buscarPorCedula(cedulaCliente);
-                if (cliente == null) {
-                    ToastNotification.mostrar(this, "Cliente no encontrado. Registrel primero.",
-                            ToastNotification.Tipo.ERROR);
-                    return;
-                }
-
-                String parroquia = r.valores.get("Parroquia Destino");
-                String referencia = r.valores.get("Punto de Referencia");
-                double peso = Double.parseDouble(r.valores.get("Peso"));
-
-                String destinoCompleto = parroquia;
-                if (referencia != null && !referencia.isEmpty()) {
-                    destinoCompleto += " - " + referencia;
-                }
-
-                Envio envio = new Envio(cliente, destinoCompleto, parroquia, referencia, peso);
-                envio.validar();
-                model.getCola().encolar(envio);
-                actualizarTabla();
-                guardar();
-                ToastNotification.mostrar(this, "Envio " + envio.getCodigoGuia() + " encolado",
-                        ToastNotification.Tipo.SUCCESS);
-            } catch (NumberFormatException e) {
-                ToastNotification.mostrar(this, "El peso debe ser un numero valido",
-                        ToastNotification.Tipo.ERROR);
-            } catch (IllegalArgumentException e) {
-                ToastNotification.mostrar(this, e.getMessage(), ToastNotification.Tipo.ERROR);
+        String codigoGuia = (String) tabla.getValor(fila, 0);
+        List<Envio> envios = model.getCola().listarTodos();
+        Envio envio = null;
+        for (Envio e : envios) {
+            if (e.getCodigoGuia().equals(codigoGuia)) {
+                envio = e;
+                break;
             }
         }
-    }
 
-    private void despacharEnvio() {
-        Envio envio = model.getCola().desencolar();
         if (envio == null) {
-            ToastNotification.mostrar(this, "La cola de despacho esta vacia",
+            ToastNotification.mostrar(this, "Envio no encontrado",
+                    ToastNotification.Tipo.ERROR);
+            return;
+        }
+
+        if (envio.getEstado() != EstadoEnvio.REGISTRADO) {
+            ToastNotification.mostrar(this, "Solo se pueden despachar envios en estado REGISTRADO",
                     ToastNotification.Tipo.WARNING);
             return;
         }
@@ -111,7 +76,7 @@ public class EnvioPanel extends JPanel {
         envio.setEstado(EstadoEnvio.EN_DESPACHO);
         actualizarTabla();
         guardar();
-        ToastNotification.mostrar(this, "Envio " + envio.getCodigoGuia() + " despachado",
+        ToastNotification.mostrar(this, "Envio " + envio.getCodigoGuia() + " despachado a ruta",
                 ToastNotification.Tipo.SUCCESS);
     }
 

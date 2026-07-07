@@ -5,10 +5,11 @@ import java.awt.Font;
 
 public class GardenTheme {
     // Colores base
-    public static final Color COLOR_FONDO_PRINCIPAL = Color.decode("#0B101A");
-    public static final Color COLOR_FONDO_TARJETAS = Color.decode("#151B26");
+    public static final Color COLOR_FONDO_PRINCIPAL = Color.decode("#1E222B");
+    public static final Color COLOR_FONDO_TARJETAS = Color.decode("#252930");
     public static final Color COLOR_VERDE_PRIMARIO = Color.decode("#00D26A");
-    public static final Color COLOR_VERDE_OSCURO = Color.decode("#092B1C");
+    public static final Color COLOR_VERDE_OSCURO = Color.decode("#0A2B1C");
+    public static final Color COLOR_ACENTO = Color.decode("#61AFEF");
     public static final Color COLOR_ROJO_ERROR = Color.decode("#FF4D4D");
     public static final Color COLOR_ALERTA = Color.decode("#FFA500");
     public static final Color COLOR_TEXTO_PRINCIPAL = Color.decode("#FFFFFF");
