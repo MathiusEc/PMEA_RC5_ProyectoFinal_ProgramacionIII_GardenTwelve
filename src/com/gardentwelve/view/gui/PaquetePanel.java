@@ -32,7 +32,7 @@ public class PaquetePanel extends JPanel {
         titulo.setForeground(GardenTheme.COLOR_TEXTO_PRINCIPAL);
         add(titulo, BorderLayout.NORTH);
 
-        tabla = new EntityTable(new String[]{"Codigo Guia", "Descripcion", "Peso", "Tipo Manejo", "Urgencia"});
+        tabla = new EntityTable(new String[]{"Codigo Guia", "Descripcion", "Peso", "Tipo Manejo", "Urgencia", "Fecha"});
         tabla.agregarBoton("Registrar", this::registrarPaquete);
         tabla.agregarBoton("Eliminar", this::eliminarPaquete);
         tabla.setOnRefrescar(this::actualizarTabla);
@@ -101,7 +101,8 @@ public class PaquetePanel extends JPanel {
                     p.getDescripcion() != null ? p.getDescripcion() : "",
                     p.getPeso() + " kg",
                     p.getTipoManejo() != null ? p.getTipoManejo() : "Normal",
-                    p.getUrgencia() != null ? p.getUrgencia() : "Media"
+                    p.getUrgencia() != null ? p.getUrgencia() : "Media",
+                    p.getFechaRegistro() != null ? com.gardentwelve.model.util.DateUtils.format(p.getFechaRegistro()) : ""
             });
         }
     }

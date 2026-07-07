@@ -16,6 +16,7 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.util.List;
@@ -29,6 +30,7 @@ public class RepartidorRutaPanel extends JPanel implements TrackingTarget {
     private JLabel lblInfo;
     private JPanel mapContainer;
     private Envio envioActual;
+    private Timer autoRefreshTimer;
 
     public RepartidorRutaPanel(AppModel model, Repartidor repartidor) {
         this.model = model;
@@ -48,6 +50,7 @@ public class RepartidorRutaPanel extends JPanel implements TrackingTarget {
         mapContainer = new JPanel(new BorderLayout());
         mapContainer.setOpaque(false);
         trackingDijkstra = new TrackingDijkstraPanel(model);
+        trackingDijkstra.setOnTelemetryUpdate((speed, msg) -> telemetryPanel.updateTelemetry(speed, msg));
         mapContainer.add(trackingDijkstra, BorderLayout.CENTER);
 
         centerPanel.add(mapContainer, BorderLayout.CENTER);
@@ -81,6 +84,9 @@ public class RepartidorRutaPanel extends JPanel implements TrackingTarget {
         add(centerPanel, BorderLayout.CENTER);
 
         actualizar();
+
+        autoRefreshTimer = new Timer(2000, e -> actualizar());
+        autoRefreshTimer.start();
     }
 
     public void actualizar() {

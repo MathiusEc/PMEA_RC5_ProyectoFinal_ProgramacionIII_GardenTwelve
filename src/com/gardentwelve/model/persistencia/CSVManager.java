@@ -296,6 +296,14 @@ public class CSVManager {
             for (Envio e : unicos.values()) {
                 model.getCola().encolar(e);
             }
+            for (Envio e : unicos.values()) {
+                if (e.getCodigoGuia() != null) {
+                    Paquete p = model.getMapa().buscar(e.getCodigoGuia());
+                    if (p != null) {
+                        e.setPaquete(p);
+                    }
+                }
+            }
             Envio.setContadorGuias(maxContador);
             int total = model.getCola().listarTodos().size();
             System.out.println("[CSV] Envios cargados: " + total);

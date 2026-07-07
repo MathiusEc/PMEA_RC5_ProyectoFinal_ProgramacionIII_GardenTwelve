@@ -70,22 +70,27 @@ public class GrafoParroquias {
      * Complejidad: O(V + E)
      */
     public void inicializarGrafoDMQ() {
-        // ===== ZONA NORTE-CENTRO (Iñaquito y alrededores) =====
+        // ===== ZONA NORTE (Calderón, El Condado, Carcelén) =====
         agregarNodo("Iñaquito", 0.50, 0.15);
         agregarNodo("Jipijapa", 0.38, 0.12);
         agregarNodo("Kennedy", 0.28, 0.12);
         agregarNodo("San Isidro del Inca", 0.20, 0.10);
+        agregarNodo("El Condado", 0.15, 0.15);
+        agregarNodo("Calderón", 0.20, 0.04);
+        agregarNodo("Carcelén", 0.22, 0.18);
+        agregarNodo("Ponceano", 0.28, 0.20);
+        agregarNodo("Cotocollao", 0.35, 0.22);
         agregarNodo("Rumipamba", 0.55, 0.22);
         agregarNodo("Cochapamba", 0.60, 0.28);
         agregarNodo("La Concepción", 0.42, 0.22);
-        agregarNodo("Cotocollao", 0.35, 0.22);
-        agregarNodo("Ponceano", 0.28, 0.20);
-        agregarNodo("Carcelén", 0.22, 0.18);
         agregarNodo("Comité del Pueblo", 0.22, 0.25);
+
+        // ===== ZONA NORDESTE (Cumbayá y Valles) =====
+        agregarNodo("Cumbayá", 0.75, 0.08);
 
         // ===== ZONA CENTRO (Centro Histórico y alrededores) =====
         agregarNodo("Belisario Quevedo", 0.52, 0.30);
-        agregarNodo("Mariscal Sucre", 0.48, 0.35);
+        agregarNodo("La Mariscal", 0.48, 0.35);
         agregarNodo("San Juan", 0.45, 0.42);
         agregarNodo("Itchimbía", 0.40, 0.38);
         agregarNodo("Centro Histórico", 0.42, 0.48);
@@ -95,6 +100,7 @@ public class GrafoParroquias {
         agregarNodo("Chimbacalle", 0.42, 0.56);
         agregarNodo("Puengasí", 0.35, 0.45);
         agregarNodo("La Magdalena", 0.42, 0.60);
+        agregarNodo("Conocoto", 0.58, 0.62);
         agregarNodo("San Bartolo", 0.40, 0.64);
         agregarNodo("La Ferroviaria", 0.35, 0.66);
         agregarNodo("Solanda", 0.38, 0.68);
@@ -105,11 +111,11 @@ public class GrafoParroquias {
         agregarNodo("Guamaní", 0.50, 0.76);
 
         // ===== CONEXIONES (Aristas bidireccionales con pesos en minutos) =====
-        // Iñaquito conecta con: Jipijapa (5), Rumipamba (4), Belisario Quevedo (6), Mariscal Sucre (5)
+        // Iñaquito conecta con: Jipijapa (5), Rumipamba (4), Belisario Quevedo (6), La Mariscal (5)
         agregarArista("Iñaquito", "Jipijapa", 5);
         agregarArista("Iñaquito", "Rumipamba", 4);
         agregarArista("Iñaquito", "Belisario Quevedo", 6);
-        agregarArista("Iñaquito", "Mariscal Sucre", 5);
+        agregarArista("Iñaquito", "La Mariscal", 5);
 
         // Jipijapa conecta con: Iñaquito (5), Kennedy (4), San Isidro del Inca (6)
         agregarArista("Jipijapa", "Kennedy", 4);
@@ -119,19 +125,19 @@ public class GrafoParroquias {
         agregarArista("Rumipamba", "Cochapamba", 5);
         agregarArista("Rumipamba", "Belisario Quevedo", 3);
 
-        // Belisario Quevedo conecta con: Iñaquito (6), Rumipamba (3), Mariscal Sucre (4), San Juan (7)
-        agregarArista("Belisario Quevedo", "Mariscal Sucre", 4);
+        // Belisario Quevedo conecta con: Iñaquito (6), Rumipamba (3), La Mariscal (4), San Juan (7)
+        agregarArista("Belisario Quevedo", "La Mariscal", 4);
         agregarArista("Belisario Quevedo", "San Juan", 7);
 
-        // Mariscal Sucre conecta con: Iñaquito (5), Belisario Quevedo (4), San Juan (5), Itchimbía (4)
-        agregarArista("Mariscal Sucre", "San Juan", 5);
-        agregarArista("Mariscal Sucre", "Itchimbía", 4);
+        // La Mariscal (Mariscal Sucre) conecta con: Iñaquito (5), Belisario Quevedo (4), San Juan (5), Itchimbía (4)
+        agregarArista("La Mariscal", "San Juan", 5);
+        agregarArista("La Mariscal", "Itchimbía", 4);
 
-        // San Juan conecta con: Mariscal Sucre (5), Belisario Quevedo (7), Centro Histórico (3), La Libertad (4)
+        // San Juan conecta con: La Mariscal (5), Belisario Quevedo (7), Centro Histórico (3), La Libertad (4)
         agregarArista("San Juan", "Centro Histórico", 3);
         agregarArista("San Juan", "La Libertad", 4);
 
-        // Itchimbía conecta con: Mariscal Sucre (4), Centro Histórico (3), Puengasí (8)
+        // Itchimbía conecta con: La Mariscal (4), Centro Histórico (3), Puengasí (8)
         agregarArista("Itchimbía", "Centro Histórico", 3);
         agregarArista("Itchimbía", "Puengasí", 8);
 
@@ -139,15 +145,15 @@ public class GrafoParroquias {
         agregarArista("Centro Histórico", "La Libertad", 3);
         agregarArista("Centro Histórico", "Chimbacalle", 6);
 
-        // Chimbacalle conecta con: Centro Histórico (6), La Magdalena (4), Luluncoto/San Bartolo (5), Puengasí (5)
+        // Chimbacalle conecta con: Centro Histórico (6), La Magdalena (4), San Bartolo (5), Puengasí (5)
         agregarArista("Chimbacalle", "La Magdalena", 4);
         agregarArista("Chimbacalle", "San Bartolo", 5);
         agregarArista("Chimbacalle", "Puengasí", 5);
 
-        // La Magdalena conecta con: Chimbacalle (4), San Bartolo (4), Chilibulo (5)
-        // Nota: Chilibulo no está en nodos, usamos La Ferroviaria como proxy
+        // La Magdalena conecta con: Chimbacalle (4), San Bartolo (4), La Ferroviaria (5), Conocoto (12)
         agregarArista("La Magdalena", "San Bartolo", 4);
         agregarArista("La Magdalena", "La Ferroviaria", 5);
+        agregarArista("La Magdalena", "Conocoto", 12);
 
         // San Bartolo conecta con: Chimbacalle (5), La Magdalena (4), Solanda (4), La Ferroviaria (6)
         agregarArista("San Bartolo", "Solanda", 4);
@@ -163,9 +169,14 @@ public class GrafoParroquias {
         agregarArista("Quitumbe", "La Ecuatoriana", 5);
         agregarArista("Quitumbe", "Guamaní", 7);
 
-        // Carcelén (Norte) conecta con: El Condado (5), Ponceano (4)
-        // El Condado no está en nodos, omitimos
+        // Conocoto conecta con: La Magdalena (12), La Ecuatoriana (10)
+        agregarArista("Conocoto", "La Ecuatoriana", 10);
+
+        // ZONA NORTE - El Condado y Calderón
         agregarArista("Carcelén", "Ponceano", 4);
+        agregarArista("El Condado", "Carcelén", 5);
+        agregarArista("El Condado", "Calderón", 8);
+        agregarArista("Calderón", "San Isidro del Inca", 12);
 
         // Ponceano conecta con: Carcelén (4), Cotocollao (4), Comité del Pueblo (6)
         agregarArista("Ponceano", "Cotocollao", 4);
@@ -181,6 +192,10 @@ public class GrafoParroquias {
 
         // Kennedy conecta con: La Concepción (4), Jipijapa (4), San Isidro del Inca (5)
         agregarArista("Kennedy", "San Isidro del Inca", 5);
+
+        // ZONA NORDESTE - Cumbayá
+        agregarArista("Cumbayá", "Iñaquito", 25);
+        agregarArista("Cumbayá", "Rumipamba", 20);
     }
 
     /** Getters & Setters */

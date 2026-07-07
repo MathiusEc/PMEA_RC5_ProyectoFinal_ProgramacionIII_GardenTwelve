@@ -4,28 +4,21 @@ import com.gardentwelve.app.AppModel;
 import com.gardentwelve.model.Envio;
 
 import javax.swing.Timer;
-import java.util.List;
-import java.util.Random;
 
 public class TrackingSimulator {
+
+    private static final int VELOCIDAD_PROMEDIO_KPH = 30;
+    private static final double KM_POR_MINUTO = VELOCIDAD_PROMEDIO_KPH / 60.0;
+    private static final int TIMER_DELAY = 100;
 
     private final TrackingTarget target;
     private final AppModel model;
     private Timer timer;
 
-    private int currentState = 0;
     private double progress = 0.0;
-    private int speed = 0;
-    private String traffic = "Esperando";
-
-    private final int TIMER_DELAY = 100;
     private int ticks = 0;
-
-    // Parámetros variables por envío
-    private int baseSpeed = 45;
-    private double errorAt = 0.4;
-    private double advanceRate = 0.005;
-    private boolean simulateError = true;
+    private double distanciaTotalKm;
+    private double advanceRate;
 
     public TrackingSimulator(TrackingTarget target, AppModel model) {
         this.target = target;
@@ -33,7 +26,7 @@ public class TrackingSimulator {
     }
 
     public void startSimulation() {
-        List<Envio> envios = model.getCola().listarTodos();
+        java.util.List<Envio> envios = model.getCola().listarTodos();
         if (!envios.isEmpty()) {
             simulateEnvio(envios.get(0));
         } else {
@@ -43,14 +36,24 @@ public class TrackingSimulator {
     }
 
     public void simulateEnvio(Envio envio) {
-        // Generar parámetros únicos basados en el código de guía
-        int seed = Math.abs(envio.getCodigoGuia().hashCode());
-        Random rng = new Random(seed);
+        String parroquia = envio.getParroquiaDestino();
+        if (parroquia == null || parroquia.isEmpty()) {
+            resetSimulation();
+            timer.start();
+            return;
+        }
 
-        baseSpeed = 30 + rng.nextInt(30); // 30-60 km/h
-        errorAt = 0.3 + (rng.nextDouble() * 0.4); // 0.3-0.7
-        advanceRate = 0.003 + (rng.nextDouble() * 0.005); // 0.003-0.008
-        simulateError = rng.nextDouble() > 0.3; // 70% de probabilidad de error
+        Dijkstra.ResultadoDijkstra resultado = Dijkstra.calcularDesdeInaquito(
+                model.getGrafoParroquias(), parroquia);
+
+        if (resultado.isEncontrado() && resultado.getDistanciaTotalMinutos() > 0) {
+            distanciaTotalKm = resultado.getDistanciaTotalMinutos() * KM_POR_MINUTO;
+            double tiempoEstimadoSeg = (distanciaTotalKm / VELOCIDAD_PROMEDIO_KPH) * 3600;
+            advanceRate = TIMER_DELAY / tiempoEstimadoSeg;
+        } else {
+            distanciaTotalKm = 5.0;
+            advanceRate = 0.003;
+        }
 
         resetSimulation();
         timer.start();
@@ -60,15 +63,12 @@ public class TrackingSimulator {
         if (timer != null) {
             timer.stop();
         }
-        currentState = 1;
         progress = 0.0;
-        speed = baseSpeed;
-        traffic = "Despejado";
         ticks = 0;
 
         target.updateProgress(0.0);
-        target.updateTelemetry(speed, traffic);
-        target.updateState(1);
+        target.updateTelemetry(0, "Esperando");
+        target.updateState(0);
         target.hideError();
     }
 
@@ -76,50 +76,42 @@ public class TrackingSimulator {
         timer = new Timer(TIMER_DELAY, e -> {
             ticks++;
 
-            if (currentState == 0 && ticks > 30) {
-                currentState = 1;
-                speed = baseSpeed;
-                traffic = "Despejado";
-                target.updateState(1);
-            } else if (currentState == 1) {
-                progress += advanceRate;
-
-                // Simular error de conexión
-                if (simulateError && progress > errorAt && progress < errorAt + 0.05 && ticks % 100 == 0) {
-                    currentState = 3;
-                    target.showError();
-                    timer.stop();
-                    return;
+            if (ticks <= 30) {
+                if (ticks == 1) {
+                    target.updateState(1);
                 }
-
-                if (progress >= 1.0) {
-                    progress = 1.0;
-                    currentState = 2;
-                    speed = 0;
-                    traffic = "Entregado";
-                    target.updateState(2);
-                }
-
-                // Variar velocidad ligeramente
-                int speedVariation = speed + (int) (Math.random() * 5 - 2);
-                target.updateTelemetry(Math.max(0, speedVariation), traffic);
+                int speed = ticks > 10 ? VELOCIDAD_PROMEDIO_KPH : 0;
+                double distanciaRestante = distanciaTotalKm * (1.0 - progress);
+                int tiempoRestante = (int) (distanciaRestante / KM_POR_MINUTO);
+                target.updateTelemetry(speed, "Despejado");
                 target.updateProgress(progress);
-            } else if (currentState == 2) {
+                return;
+            }
+
+            progress += advanceRate;
+
+            if (progress >= 1.0) {
+                progress = 1.0;
                 target.updateProgress(1.0);
                 target.updateTelemetry(0, "Entregado");
+                target.updateState(2);
                 timer.stop();
+                return;
             }
+
+            int speed = VELOCIDAD_PROMEDIO_KPH + (int) (Math.random() * 6 - 3);
+            if (speed < 20) speed = 20;
+            double distanciaRestante = distanciaTotalKm * (1.0 - progress);
+            int tiempoRestante = (int) (distanciaRestante / KM_POR_MINUTO);
+            target.updateTelemetry(speed, "Despejado");
+            target.updateProgress(progress);
         });
     }
 
     public void retryConnection() {
-        if (currentState == 3) {
-            currentState = 1;
-            progress = errorAt + 0.1;
+        if (timer != null && !timer.isRunning()) {
             target.hideError();
-            if (timer != null) {
-                timer.start();
-            }
+            timer.start();
         }
     }
 

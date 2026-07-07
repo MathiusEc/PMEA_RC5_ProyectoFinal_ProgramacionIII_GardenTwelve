@@ -1,6 +1,7 @@
 package com.gardentwelve.view.gui.admin;
 
 import com.gardentwelve.app.AppModel;
+import com.gardentwelve.controller.Dijkstra;
 import com.gardentwelve.model.Envio;
 import com.gardentwelve.model.EstadoEnvio;
 import com.gardentwelve.view.gui.ErrorPanel;
@@ -159,6 +160,14 @@ public class AdminMapPanel extends JPanel {
 
         if (parroquia != null) {
             trackingDijkstra.calcularRuta(parroquia, envio.getReferenciaDestino());
+
+            Dijkstra.ResultadoDijkstra resultado = Dijkstra.calcularDesdeInaquito(
+                    model.getGrafoParroquias(), parroquia);
+            if (resultado.isEncontrado() && resultado.getDistanciaTotalMinutos() > 0) {
+                double distKm = resultado.getDistanciaTotalMinutos() * (30.0 / 60.0);
+                int tiempoEst = resultado.getDistanciaTotalMinutos();
+                telemetryPanel.updateRuta(distKm, tiempoEst);
+            }
         } else {
             trackingDijkstra.limpiar();
         }
@@ -172,6 +181,9 @@ public class AdminMapPanel extends JPanel {
             speed = 45;
         } else if (estadoEnvio == EstadoEnvio.EN_DESTINO) {
             speed = 20;
+        } else if (estadoEnvio == EstadoEnvio.ENTREGADO) {
+            speed = 0;
+            traffic = "Entregado";
         }
         telemetryPanel.updateTelemetry(speed, traffic);
     }

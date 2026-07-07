@@ -23,6 +23,7 @@ public class TrackingDijkstraPanel extends JPanel implements TrackingTarget {
     private static final int TIMER_DELAY = 80;
 
     private Runnable onCompletado;
+    private java.util.function.BiConsumer<Integer, String> onTelemetryUpdate;
 
     public TrackingDijkstraPanel(AppModel model) {
         this.model = model;
@@ -82,6 +83,7 @@ public class TrackingDijkstraPanel extends JPanel implements TrackingTarget {
 
         double animacionMs = Math.max(2000, distanciaMinutos * 1000);
         double avancePorTick = TIMER_DELAY / animacionMs;
+        double distanciaTotalKm = distanciaMinutos * (30.0 / 60.0);
 
         timer = new Timer(TIMER_DELAY, e -> {
             progress += avancePorTick;
@@ -89,11 +91,20 @@ public class TrackingDijkstraPanel extends JPanel implements TrackingTarget {
             if (progress >= 1.0) {
                 progress = 1.0;
                 mapPanel.setProgress(progress);
+                if (onTelemetryUpdate != null) {
+                    onTelemetryUpdate.accept(0, "Entregado");
+                }
                 timer.stop();
                 if (onCompletado != null) {
                     onCompletado.run();
                 }
                 return;
+            }
+
+            double distanciaRestante = distanciaTotalKm * (1.0 - progress);
+            int tiempoRestante = (int) (distanciaRestante / (30.0 / 60.0));
+            if (onTelemetryUpdate != null) {
+                onTelemetryUpdate.accept(30, String.format("Despejado | %.1f km restantes | ~%d min", distanciaRestante, tiempoRestante));
             }
 
             mapPanel.setProgress(progress);
@@ -135,6 +146,10 @@ public class TrackingDijkstraPanel extends JPanel implements TrackingTarget {
 
     public void setOnCompletado(Runnable r) {
         this.onCompletado = r;
+    }
+
+    public void setOnTelemetryUpdate(java.util.function.BiConsumer<Integer, String> callback) {
+        this.onTelemetryUpdate = callback;
     }
 
     @Override

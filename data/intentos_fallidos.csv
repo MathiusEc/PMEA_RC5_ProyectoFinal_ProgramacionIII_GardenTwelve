@@ -1,3 +1,4 @@
 codigoGuia;motivo;fecha;notas
 GT-1000;Nadie en casa;2026-07-06 22:24:10;Timbre averiado, no contestaron llamadas.
 GT-1001;Direccion incorrecta;2026-07-06 22:24:10;La calle especificada no existe en la zona.
+GT-1003;Robo del equipo;2026-07-06 22:44:56;Registrado desde app del repartidor

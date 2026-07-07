@@ -1,6 +1,7 @@
 package com.gardentwelve.view.gui.cliente;
 
 import com.gardentwelve.app.AppModel;
+import com.gardentwelve.controller.Dijkstra;
 import com.gardentwelve.controller.TrackingTarget;
 import com.gardentwelve.model.Cliente;
 import com.gardentwelve.model.Envio;
@@ -16,6 +17,7 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.util.List;
@@ -30,6 +32,7 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
     private GardenCard arrivalCard;
     private JLabel lblSinEnvio;
     private JPanel mapContainer;
+    private Timer autoRefreshTimer;
 
     public ClienteTrackingPanel(AppModel model, Cliente cliente) {
         this.model = model;
@@ -98,6 +101,7 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
         mapContainer = new JPanel(new BorderLayout());
         mapContainer.setOpaque(false);
         trackingDijkstra = new TrackingDijkstraPanel(model);
+        trackingDijkstra.setOnTelemetryUpdate((speed, msg) -> telemetryPanel.updateTelemetry(speed, msg));
         mapContainer.add(trackingDijkstra, BorderLayout.CENTER);
 
         rightContainer.add(mapContainer, BorderLayout.CENTER);
@@ -119,6 +123,9 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
         lblSinEnvio.setVisible(false);
 
         actualizar();
+
+        autoRefreshTimer = new Timer(2000, e -> actualizar());
+        autoRefreshTimer.start();
     }
 
     public void actualizar() {
@@ -175,6 +182,14 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
                 : null;
         if (parroquia != null) {
             trackingDijkstra.calcularRuta(parroquia, envio.getReferenciaDestino());
+
+            Dijkstra.ResultadoDijkstra resultado = Dijkstra.calcularDesdeInaquito(
+                    model.getGrafoParroquias(), parroquia);
+            if (resultado.isEncontrado() && resultado.getDistanciaTotalMinutos() > 0) {
+                double distKm = resultado.getDistanciaTotalMinutos() * (30.0 / 60.0);
+                int tiempoEst = resultado.getDistanciaTotalMinutos();
+                telemetryPanel.updateRuta(distKm, tiempoEst);
+            }
         }
     }
 
