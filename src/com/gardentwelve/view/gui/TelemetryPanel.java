@@ -39,7 +39,7 @@ public class TelemetryPanel extends GardenCard {
         velTitle.setFont(GardenTheme.FONT_REGULAR);
         velTitle.setForeground(GardenTheme.COLOR_TEXTO_SECUNDARIO);
         velocidadLabel = new JLabel("0 km/h");
-        velocidadLabel.setFont(GardenTheme.FONT_BOLD);
+        velocidadLabel.setFont(GardenTheme.FONT_TITLE);
         velocidadLabel.setForeground(GardenTheme.COLOR_TEXTO_PRINCIPAL);
         velPanel.add(velTitle);
         velPanel.add(velocidadLabel);
@@ -52,7 +52,7 @@ public class TelemetryPanel extends GardenCard {
         trafTitle.setFont(GardenTheme.FONT_REGULAR);
         trafTitle.setForeground(GardenTheme.COLOR_TEXTO_SECUNDARIO);
         traficoLabel = new JLabel("Esperando");
-        traficoLabel.setFont(GardenTheme.FONT_BOLD);
+        traficoLabel.setFont(GardenTheme.FONT_TITLE);
         traficoLabel.setForeground(GardenTheme.COLOR_TEXTO_SECUNDARIO);
         trafPanel.add(trafTitle);
         trafPanel.add(traficoLabel);
@@ -65,7 +65,7 @@ public class TelemetryPanel extends GardenCard {
         distTitle.setFont(GardenTheme.FONT_REGULAR);
         distTitle.setForeground(GardenTheme.COLOR_TEXTO_SECUNDARIO);
         distanciaLabel = new JLabel("-- km");
-        distanciaLabel.setFont(GardenTheme.FONT_BOLD);
+        distanciaLabel.setFont(GardenTheme.FONT_TITLE);
         distanciaLabel.setForeground(GardenTheme.COLOR_TEXTO_PRINCIPAL);
         distPanel.add(distTitle);
         distPanel.add(distanciaLabel);
@@ -78,7 +78,7 @@ public class TelemetryPanel extends GardenCard {
         tiempoTitle.setFont(GardenTheme.FONT_REGULAR);
         tiempoTitle.setForeground(GardenTheme.COLOR_TEXTO_SECUNDARIO);
         tiempoLabel = new JLabel("-- min");
-        tiempoLabel.setFont(GardenTheme.FONT_BOLD);
+        tiempoLabel.setFont(GardenTheme.FONT_TITLE);
         tiempoLabel.setForeground(GardenTheme.COLOR_TEXTO_PRINCIPAL);
         tiempoPanel.add(tiempoTitle);
         tiempoPanel.add(tiempoLabel);
@@ -105,7 +105,7 @@ public class TelemetryPanel extends GardenCard {
     }
 
     public void updateRuta(double distanciaRestanteKm, int tiempoEstimadoMin) {
-        if (distanciaRestanteKm < 0) {
+        if (distanciaRestanteKm <= 0) {
             distanciaLabel.setText("-- km");
             tiempoLabel.setText("-- min");
         } else {

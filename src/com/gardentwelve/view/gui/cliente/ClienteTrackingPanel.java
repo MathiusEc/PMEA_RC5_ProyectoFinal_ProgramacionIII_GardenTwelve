@@ -109,7 +109,7 @@ public class ClienteTrackingPanel extends JPanel implements TrackingTarget {
         JPanel bottomMapPanel = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 30, 30));
         bottomMapPanel.setOpaque(false);
         telemetryPanel = new TelemetryPanel();
-        telemetryPanel.setPreferredSize(new Dimension(300, 100));
+        telemetryPanel.setPreferredSize(new Dimension(450, 160));
         bottomMapPanel.add(telemetryPanel);
 
         rightContainer.add(bottomMapPanel, BorderLayout.SOUTH);

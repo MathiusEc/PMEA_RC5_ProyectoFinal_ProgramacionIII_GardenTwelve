@@ -6,7 +6,6 @@ import com.gardentwelve.view.gui.DashboardPanel;
 import com.gardentwelve.view.gui.EnvioPanel;
 import com.gardentwelve.view.gui.HistoryPanel;
 import com.gardentwelve.view.gui.IntentoPanel;
-import com.gardentwelve.view.gui.PaquetePanel;
 import com.gardentwelve.view.gui.RepartidorPanel;
 import com.gardentwelve.view.gui.RutaPanel;
 import com.gardentwelve.view.gui.SidebarPanel;
@@ -37,7 +36,6 @@ public class AdminMainFrame extends JFrame {
     private EnvioPanel envioPanel;
     private ClientePanel clientePanel;
     private RepartidorPanel repartidorPanel;
-    private PaquetePanel paquetePanel;
     private IntentoPanel intentoPanel;
     private HistoryPanel historyPanel;
     private ConfigPanel configPanel;
@@ -87,7 +85,6 @@ public class AdminMainFrame extends JFrame {
         envioPanel = new EnvioPanel(model);
         clientePanel = new ClientePanel(model);
         repartidorPanel = new RepartidorPanel(model);
-        paquetePanel = new PaquetePanel(model);
         intentoPanel = new IntentoPanel(model);
         historyPanel = new HistoryPanel(model);
         configPanel = new ConfigPanel(model);
@@ -100,7 +97,6 @@ public class AdminMainFrame extends JFrame {
         envioPanel.setOnSave(this::guardarDatos);
         clientePanel.setOnSave(this::guardarDatos);
         repartidorPanel.setOnSave(this::guardarDatos);
-        paquetePanel.setOnSave(this::guardarDatos);
         intentoPanel.setOnSave(this::guardarDatos);
         usuarioPanel.setOnSave(this::guardarDatos);
 
@@ -108,7 +104,6 @@ public class AdminMainFrame extends JFrame {
         mainContent.add(envioPanel, "Envios");
         mainContent.add(clientePanel, "Clientes");
         mainContent.add(repartidorPanel, "Repartidores");
-        mainContent.add(paquetePanel, "Paquetes");
         mainContent.add(intentoPanel, "Intentos Fallidos");
         mainContent.add(historyPanel, "Historial");
         mainContent.add(configPanel, "Configuracion");
@@ -133,7 +128,6 @@ public class AdminMainFrame extends JFrame {
                 "Envios",
                 "Clientes",
                 "Repartidores",
-                "Paquetes",
                 "Intentos Fallidos",
                 "Historial",
                 "Rastreo Selectivo",
@@ -193,7 +187,6 @@ public class AdminMainFrame extends JFrame {
         envioPanel.actualizarTabla();
         clientePanel.actualizarTabla();
         repartidorPanel.actualizarTabla();
-        paquetePanel.actualizarTabla();
         intentoPanel.actualizarTabla();
         historyPanel.actualizarTablas();
         adminMapPanel.actualizarSelector();

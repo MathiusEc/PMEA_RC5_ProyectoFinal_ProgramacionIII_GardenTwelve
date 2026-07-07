@@ -24,6 +24,7 @@ public class TrackingDijkstraPanel extends JPanel implements TrackingTarget {
 
     private Runnable onCompletado;
     private java.util.function.BiConsumer<Integer, String> onTelemetryUpdate;
+    private java.util.function.BiConsumer<Double, Integer> onRutaUpdate;
 
     public TrackingDijkstraPanel(AppModel model) {
         this.model = model;
@@ -94,6 +95,9 @@ public class TrackingDijkstraPanel extends JPanel implements TrackingTarget {
                 if (onTelemetryUpdate != null) {
                     onTelemetryUpdate.accept(0, "Entregado");
                 }
+                if (onRutaUpdate != null) {
+                    onRutaUpdate.accept(0.0, 0);
+                }
                 timer.stop();
                 if (onCompletado != null) {
                     onCompletado.run();
@@ -104,7 +108,10 @@ public class TrackingDijkstraPanel extends JPanel implements TrackingTarget {
             double distanciaRestante = distanciaTotalKm * (1.0 - progress);
             int tiempoRestante = (int) (distanciaRestante / (30.0 / 60.0));
             if (onTelemetryUpdate != null) {
-                onTelemetryUpdate.accept(30, String.format("Despejado | %.1f km restantes | ~%d min", distanciaRestante, tiempoRestante));
+                onTelemetryUpdate.accept(30, "Despejado");
+            }
+            if (onRutaUpdate != null) {
+                onRutaUpdate.accept(distanciaRestante, tiempoRestante);
             }
 
             mapPanel.setProgress(progress);
@@ -150,6 +157,10 @@ public class TrackingDijkstraPanel extends JPanel implements TrackingTarget {
 
     public void setOnTelemetryUpdate(java.util.function.BiConsumer<Integer, String> callback) {
         this.onTelemetryUpdate = callback;
+    }
+
+    public void setOnRutaUpdate(java.util.function.BiConsumer<Double, Integer> callback) {
+        this.onRutaUpdate = callback;
     }
 
     @Override

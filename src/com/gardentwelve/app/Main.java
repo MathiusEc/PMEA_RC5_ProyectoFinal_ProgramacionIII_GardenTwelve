@@ -60,6 +60,13 @@ public class Main {
         loginFrame.setLocationRelativeTo(null);
         loginFrame.getContentPane().setBackground(GardenTheme.COLOR_FONDO_PRINCIPAL);
 
+        try {
+            java.awt.Image icon = new javax.swing.ImageIcon("logo.png").getImage();
+            loginFrame.setIconImage(icon);
+        } catch (Exception e) {
+            System.err.println("No se pudo cargar el logo.png: " + e.getMessage());
+        }
+
         LoginPanel loginPanel = new LoginPanel(model, (usuario) -> {
             loginFrame.dispose();
             abrirAppPorRol(model, usuario);

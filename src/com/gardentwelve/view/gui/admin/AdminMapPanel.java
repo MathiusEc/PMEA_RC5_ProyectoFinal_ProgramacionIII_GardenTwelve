@@ -72,6 +72,8 @@ public class AdminMapPanel extends JPanel {
         mapContainer.setOpaque(false);
 
         trackingDijkstra = new TrackingDijkstraPanel(model);
+        trackingDijkstra.setOnTelemetryUpdate((speed, msg) -> telemetryPanel.updateTelemetry(speed, msg));
+        trackingDijkstra.setOnRutaUpdate((dist, tiempo) -> telemetryPanel.updateRuta(dist, tiempo));
         mapContainer.add(trackingDijkstra, BorderLayout.CENTER);
 
         errorPanel = new ErrorPanel(() -> {});
@@ -81,7 +83,7 @@ public class AdminMapPanel extends JPanel {
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         bottomPanel.setOpaque(false);
         telemetryPanel = new TelemetryPanel();
-        telemetryPanel.setPreferredSize(new Dimension(300, 100));
+        telemetryPanel.setPreferredSize(new Dimension(450, 160));
         bottomPanel.add(telemetryPanel);
         centerPanel.add(bottomPanel, BorderLayout.SOUTH);
 
@@ -167,9 +169,12 @@ public class AdminMapPanel extends JPanel {
                 double distKm = resultado.getDistanciaTotalMinutos() * (30.0 / 60.0);
                 int tiempoEst = resultado.getDistanciaTotalMinutos();
                 telemetryPanel.updateRuta(distKm, tiempoEst);
+            } else {
+                telemetryPanel.updateRuta(0.0, 0);
             }
         } else {
             trackingDijkstra.limpiar();
+            telemetryPanel.updateRuta(0.0, 0);
         }
 
         int speed = 0;

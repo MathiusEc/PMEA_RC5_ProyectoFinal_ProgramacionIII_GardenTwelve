@@ -58,7 +58,7 @@ public class RepartidorRutaPanel extends JPanel implements TrackingTarget {
         JPanel bottomPanel = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 0));
         bottomPanel.setOpaque(false);
         telemetryPanel = new TelemetryPanel();
-        telemetryPanel.setPreferredSize(new Dimension(300, 100));
+        telemetryPanel.setPreferredSize(new Dimension(450, 160));
         bottomPanel.add(telemetryPanel);
         centerPanel.add(bottomPanel, BorderLayout.SOUTH);
 
