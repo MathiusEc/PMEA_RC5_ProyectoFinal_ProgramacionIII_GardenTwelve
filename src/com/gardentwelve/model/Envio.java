@@ -19,9 +19,14 @@ public class Envio {
     private String referenciaDestino;
     private double peso;
     private static int contadorGuias = 1000;
+    private static java.util.function.Consumer<Envio> onEstadoCambiadoListener;
 
     public static void setContadorGuias(int valor) {
         contadorGuias = valor;
+    }
+
+    public static void setOnEstadoCambiadoListener(java.util.function.Consumer<Envio> listener) {
+        onEstadoCambiadoListener = listener;
     }
 
     /** Constructors & Destructors */
@@ -106,6 +111,9 @@ public class Envio {
 
     public void setEstado(EstadoEnvio estado) {
         this.estado = estado;
+        if (onEstadoCambiadoListener != null) {
+            onEstadoCambiadoListener.accept(this);
+        }
     }
 
     public LocalDateTime getFechaCreacion() {

@@ -35,7 +35,7 @@ public class DashboardPanel extends JPanel {
         contentPanel.setOpaque(false);
 
         JPanel flotaPanel = createSeccionPanel("Estado de Flota Vehicular");
-        repartidoresTableModel = new DefaultTableModel(new String[]{"Cedula", "Nombre", "Estado"}, 0);
+        repartidoresTableModel = new DefaultTableModel(new String[]{"Cedula", "Nombre", "Estado", "Vehiculo"}, 0);
         JTable tableRepartidores = createStyledTable(repartidoresTableModel);
         JScrollPane scrollRepartidores = new JScrollPane(tableRepartidores);
         scrollRepartidores.getViewport().setBackground(GardenTheme.COLOR_FONDO_TARJETAS);
@@ -98,10 +98,12 @@ public class DashboardPanel extends JPanel {
     public void actualizarTablas() {
         repartidoresTableModel.setRowCount(0);
         for (Repartidor actual : model.getListaRepartidores().listarRepartidores()) {
+            String vehiculo = actual.getVehiculoAsignado() != null ? actual.getVehiculoAsignado().getPlaca() : "N/A";
             repartidoresTableModel.addRow(new Object[]{
                     actual.getCedula(),
                     actual.getNombre() + " " + actual.getApellido(),
-                    actual.getEstado().toString()
+                    actual.getEstado().toString(),
+                    vehiculo
             });
         }
 

@@ -12,8 +12,11 @@ import com.gardentwelve.model.Usuario;
 import com.gardentwelve.model.estructuras.Cola;
 import com.gardentwelve.model.estructuras.GrafoParroquias;
 import com.gardentwelve.model.estructuras.ListaClientes;
+import com.gardentwelve.model.estructuras.ListaNotificaciones;
+import com.gardentwelve.model.Notificacion;
 import com.gardentwelve.model.estructuras.ListaRepartidores;
 import com.gardentwelve.model.estructuras.ListaUsuarios;
+import com.gardentwelve.model.estructuras.ListaVehiculos;
 import com.gardentwelve.model.estructuras.Mapa;
 import com.gardentwelve.model.estructuras.Pila;
 import com.gardentwelve.model.persistencia.CSVManager;
@@ -27,6 +30,8 @@ public class AppModel {
     private final ListaClientes listaClientes;
     private final ListaRepartidores listaRepartidores;
     private final ListaUsuarios listaUsuarios;
+    private final ListaNotificaciones listaNotificaciones;
+    private final ListaVehiculos listaVehiculos;
 
     public AppModel() {
         this.cola = new Cola();
@@ -36,6 +41,23 @@ public class AppModel {
         this.listaClientes = new ListaClientes();
         this.listaRepartidores = new ListaRepartidores();
         this.listaUsuarios = new ListaUsuarios();
+        this.listaNotificaciones = new ListaNotificaciones();
+        this.listaVehiculos = new ListaVehiculos();
+        
+        Envio.setOnEstadoCambiadoListener(envio -> {
+            if (envio.getEstado() == EstadoEnvio.EN_DESTINO) {
+                String cedula = envio.getCliente() != null ? envio.getCliente().getCedula() : "";
+                String repName = envio.getRepartidor() != null ? envio.getRepartidor().getNombre() + " " + envio.getRepartidor().getApellido() : "un repartidor";
+                Notificacion n = new Notificacion(
+                    envio.getCodigoGuia(),
+                    cedula,
+                    "Su paquete ha llegado al destino (" + envio.getDestinoCompleto() + ") entregado por " + repName + ".",
+                    java.time.LocalDateTime.now()
+                );
+                listaNotificaciones.agregarNotificacion(n);
+                guardarCSV(); // persistir inmediatamente
+            }
+        });
     }
 
     public void cargarDemo() {
@@ -116,5 +138,13 @@ public class AppModel {
 
     public GrafoParroquias getGrafoParroquias() {
         return grafoParroquias;
+    }
+
+    public ListaNotificaciones getListaNotificaciones() {
+        return listaNotificaciones;
+    }
+
+    public ListaVehiculos getListaVehiculos() {
+        return listaVehiculos;
     }
 }

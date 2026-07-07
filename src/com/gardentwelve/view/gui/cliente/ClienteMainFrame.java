@@ -6,6 +6,8 @@ import com.gardentwelve.model.Envio;
 import com.gardentwelve.model.Usuario;
 import com.gardentwelve.view.gui.SidebarPanel;
 import com.gardentwelve.view.gui.theme.GardenTheme;
+import com.gardentwelve.app.Main;
+import javax.swing.JButton;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
@@ -89,6 +91,40 @@ public class ClienteMainFrame extends JFrame {
 
         // Iniciar simulación de rastreo
         trackingPanel.startSimulation();
+
+        // Mostrar notificaciones pendientes
+        boolean hayCambios = false;
+        if (cliente != null) {
+            for (com.gardentwelve.model.Notificacion n : model.getListaNotificaciones().obtenerTodas()) {
+                if (n.getClienteCedula().equals(cliente.getCedula()) && !n.isLeido()) {
+                    javax.swing.JOptionPane.showMessageDialog(ClienteMainFrame.this,
+                            n.getMensaje(),
+                            "Notificación Pendiente: " + n.getCodigoGuia(),
+                            javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    n.setLeido(true);
+                    hayCambios = true;
+                }
+            }
+        }
+        if (hayCambios) {
+            model.guardarCSV();
+            refrescarPaneles();
+        }
+
+        // Suscribirse a nuevas notificaciones
+        model.getListaNotificaciones().agregarListener(n -> {
+            if (cliente != null && n.getClienteCedula().equals(cliente.getCedula())) {
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    javax.swing.JOptionPane.showMessageDialog(ClienteMainFrame.this,
+                            n.getMensaje(),
+                            "Notificación: " + n.getCodigoGuia(),
+                            javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    n.setLeido(true);
+                    model.guardarCSV();
+                    refrescarPaneles();
+                });
+            }
+        });
     }
 
     private String[] obtenerOpcionesMenu() {
@@ -138,8 +174,21 @@ public class ClienteMainFrame extends JFrame {
                 BorderFactory.createEmptyBorder(4, 10, 4, 10)
         ));
 
+        JButton btnCerrarSesion = new JButton("Cerrar Sesion");
+        btnCerrarSesion.setBackground(GardenTheme.COLOR_ALERTA);
+        btnCerrarSesion.setForeground(GardenTheme.COLOR_FONDO_PRINCIPAL);
+        btnCerrarSesion.setFont(GardenTheme.FONT_BOLD);
+        btnCerrarSesion.setFocusPainted(false);
+        btnCerrarSesion.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        btnCerrarSesion.addActionListener(e -> {
+            model.guardarCSV();
+            dispose();
+            Main.mostrarLogin(model);
+        });
+
         rightPanel.add(lblGuardado);
         rightPanel.add(clienteLabel);
+        rightPanel.add(btnCerrarSesion);
         rightPanel.add(rolLabel);
         headerPanel.add(rightPanel, BorderLayout.EAST);
 

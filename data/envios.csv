@@ -1,4 +1,14 @@
 codigoGuia;cedulaCliente;destino;peso;estado;fechaCreacion;fechaEntrega;parroquiaDestino;referenciaDestino
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;ENTREGADO;2026-07-06 20:51:47;2026-07-06 20:52:24;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-07-06 20:51:47;null;San Juan;Mercado Central
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-07-06 20:44:10;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;ENTREGADO;2026-07-06 20:44:10;2026-07-06 20:47:58;San Juan;Mercado Central
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-07-06 20:41:25;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-07-06 20:41:25;null;San Juan;Mercado Central
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-07-06 20:27:18;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-07-06 20:27:18;null;San Juan;Mercado Central
+GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-07-06 20:13:38;null;Jipijapa;Mall El Jardin
+GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-07-06 20:13:38;null;San Juan;Mercado Central
 GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-07-01 09:39:37;null;Jipijapa;Mall El Jardin
 GT-1001;1798765432;San Juan - Mercado Central;1.0;EN_DESPACHO;2026-07-01 09:39:37;null;San Juan;Mercado Central
 GT-1000;1712345678;Jipijapa - Mall El Jardin;2.5;EN_RUTA;2026-07-01 09:17:56;null;Jipijapa;Mall El Jardin

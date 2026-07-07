@@ -108,8 +108,24 @@ public class RepartidorSaturacionPanel extends JPanel {
         List<Envio> enviosAsignados = obtenerEnviosAsignados();
         int cantidadEntregas = enviosAsignados.size();
 
-        // Estimacion simple: 30 min por entrega + 1 hora base
-        double horasRuta = 1.0 + (cantidadEntregas * 0.5);
+        double horasRuta = 1.0; // 1 hora base
+        int minutosTotales = 0;
+        
+        for (Envio e : enviosAsignados) {
+            if (e.getParroquiaDestino() != null && !e.getParroquiaDestino().isEmpty()) {
+                com.gardentwelve.controller.Dijkstra.ResultadoDijkstra res = 
+                    com.gardentwelve.controller.Dijkstra.calcularDesdeInaquito(model.getGrafoParroquias(), e.getParroquiaDestino());
+                if (res.isEncontrado()) {
+                    minutosTotales += res.getDistanciaTotalMinutos();
+                } else {
+                    minutosTotales += 30;
+                }
+            } else {
+                minutosTotales += 30;
+            }
+        }
+        
+        horasRuta += (minutosTotales / 60.0);
 
         lblEntregas.setText(String.valueOf(cantidadEntregas));
         lblHoras.setText(String.format("%.1f h", horasRuta));

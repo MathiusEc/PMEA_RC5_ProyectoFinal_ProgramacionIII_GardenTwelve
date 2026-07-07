@@ -13,6 +13,7 @@ public class Repartidor {
     private String licencia;
     private EstadoRepartidor estado;
     private LocalDateTime ultimaActualizacion;
+    private Vehiculo vehiculoAsignado;
 
     /** Constructors & Destructors */
     public Repartidor() {
@@ -76,6 +77,14 @@ public class Repartidor {
 
     public void setUltimaActualizacion(LocalDateTime ultimaActualizacion) {
         this.ultimaActualizacion = ultimaActualizacion;
+    }
+
+    public Vehiculo getVehiculoAsignado() {
+        return vehiculoAsignado;
+    }
+
+    public void setVehiculoAsignado(Vehiculo vehiculoAsignado) {
+        this.vehiculoAsignado = vehiculoAsignado;
     }
 
     @Override

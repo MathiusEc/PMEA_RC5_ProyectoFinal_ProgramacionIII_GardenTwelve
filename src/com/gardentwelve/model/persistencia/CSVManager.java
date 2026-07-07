@@ -18,6 +18,8 @@ public class CSVManager {
     private static final String ARCHIVO_PAQUETES = DIR_DATOS + "/paquetes.csv";
     private static final String ARCHIVO_INTENTOS = DIR_DATOS + "/intentos_fallidos.csv";
     private static final String ARCHIVO_USUARIOS = DIR_DATOS + "/usuarios.csv";
+    private static final String ARCHIVO_NOTIFICACIONES = DIR_DATOS + "/notificaciones.csv";
+    private static final String ARCHIVO_VEHICULOS = DIR_DATOS + "/vehiculos.csv";
     private static final String SEPARADOR = ";";
 
     public static void cargar(AppModel model) {
@@ -28,12 +30,14 @@ public class CSVManager {
             return;
         }
 
+        cargarVehiculos(model);
         cargarClientes(model);
         cargarRepartidores(model);
         cargarEnvios(model);
         cargarPaquetes(model);
         cargarIntentosFallidos(model);
         cargarUsuarios(model);
+        cargarNotificaciones(model);
     }
 
     public static void guardar(AppModel model) {
@@ -44,12 +48,14 @@ public class CSVManager {
             return;
         }
 
+        guardarVehiculos(model);
         guardarClientes(model);
         guardarRepartidores(model);
         guardarEnvios(model);
         guardarPaquetes(model);
         guardarIntentosFallidos(model);
         guardarUsuarios(model);
+        guardarNotificaciones(model);
     }
 
     // ==================== CARGA ====================
@@ -115,6 +121,14 @@ public class CSVManager {
                     r.setEstado(EstadoRepartidor.ACTIVO);
                 }
                 r.setUltimaActualizacion(DateUtils.parse(partes[5]));
+                
+                if (partes.length >= 7) {
+                    String placa = partes[6].trim();
+                    if (!placa.isEmpty()) {
+                        Vehiculo v = model.getListaVehiculos().buscarPorPlaca(placa);
+                        r.setVehiculoAsignado(v);
+                    }
+                }
 
                 model.getListaRepartidores().registrarRepartidor(r);
             }
@@ -274,16 +288,18 @@ public class CSVManager {
     private static void guardarRepartidores(AppModel model) {
         try (BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(
                 new FileOutputStream(ARCHIVO_REPARTIDORES), StandardCharsets.UTF_8))) {
-            bw.write("cedula;nombre;apellido;licencia;estado;ultimaActualizacion");
+            bw.write("cedula;nombre;apellido;licencia;estado;ultimaActualizacion;placaVehiculo");
             bw.newLine();
             for (Repartidor r : model.getListaRepartidores().listarRepartidores()) {
+                String placa = r.getVehiculoAsignado() != null ? r.getVehiculoAsignado().getPlaca() : "";
                 bw.write(String.join(SEPARADOR,
                         r.getCedula(),
                         r.getNombre(),
                         r.getApellido(),
                         r.getLicencia(),
                         r.getEstado().toString(),
-                        DateUtils.format(r.getUltimaActualizacion())));
+                        DateUtils.format(r.getUltimaActualizacion()),
+                        placa));
                 bw.newLine();
             }
             System.out.println("[CSV] Repartidores guardados: " + model.getListaRepartidores().getTotalRepartidores());
@@ -405,6 +421,114 @@ public class CSVManager {
             System.out.println("[CSV] Usuarios guardados: " + model.getListaUsuarios().getTotalUsuarios());
         } catch (IOException e) {
             System.err.println("[CSV] Error guardando usuarios: " + e.getMessage());
+        }
+    }
+
+    private static void cargarNotificaciones(AppModel model) {
+        File archivo = new File(ARCHIVO_NOTIFICACIONES);
+        if (!archivo.exists()) return;
+
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8))) {
+            String linea;
+            boolean esHeader = true;
+            while ((linea = br.readLine()) != null) {
+                if (esHeader) { esHeader = false; continue; }
+                if (linea.isBlank()) continue;
+
+                String[] partes = linea.split(SEPARADOR, -1);
+                if (partes.length < 4) continue;
+
+                Notificacion n = new Notificacion();
+                n.setCodigoGuia(partes[0].trim());
+                n.setClienteCedula(partes[1].trim());
+                n.setMensaje(partes[2].trim());
+                n.setFecha(DateUtils.parse(partes[3].trim()));
+                if (partes.length >= 5) {
+                    n.setLeido(Boolean.parseBoolean(partes[4].trim()));
+                }
+
+                model.getListaNotificaciones().agregarNotificacion(n);
+            }
+            System.out.println("[CSV] Notificaciones cargadas: " + model.getListaNotificaciones().obtenerTodas().size());
+        } catch (IOException e) {
+            System.err.println("[CSV] Error cargando notificaciones: " + e.getMessage());
+        }
+    }
+
+    private static void guardarNotificaciones(AppModel model) {
+        try (BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(
+                new FileOutputStream(ARCHIVO_NOTIFICACIONES), StandardCharsets.UTF_8))) {
+            bw.write("codigoGuia;clienteCedula;mensaje;fecha;leido");
+            bw.newLine();
+            for (Notificacion n : model.getListaNotificaciones().obtenerTodas()) {
+                bw.write(String.join(SEPARADOR,
+                        n.getCodigoGuia(),
+                        n.getClienteCedula(),
+                        n.getMensaje(),
+                        DateUtils.format(n.getFecha()),
+                        String.valueOf(n.isLeido())));
+                bw.newLine();
+            }
+            System.out.println("[CSV] Notificaciones guardadas: " + model.getListaNotificaciones().obtenerTodas().size());
+        } catch (IOException e) {
+            System.err.println("[CSV] Error guardando notificaciones: " + e.getMessage());
+        }
+    }
+    private static void cargarVehiculos(AppModel model) {
+        File archivo = new File(ARCHIVO_VEHICULOS);
+        if (!archivo.exists()) return;
+
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8))) {
+            String linea;
+            boolean esHeader = true;
+            while ((linea = br.readLine()) != null) {
+                if (esHeader) { esHeader = false; continue; }
+                if (linea.isBlank()) continue;
+
+                String[] partes = linea.split(SEPARADOR, -1);
+                if (partes.length < 6) continue;
+
+                Vehiculo v = new Vehiculo();
+                v.setPlaca(partes[0].trim());
+                v.setTipo(partes[1].trim());
+                v.setModelo(partes[2].trim());
+                try {
+                    v.setKilometraje(Double.parseDouble(partes[3].trim()));
+                } catch (NumberFormatException e) {
+                    v.setKilometraje(0);
+                }
+                v.setFechaMantenimiento(DateUtils.parse(partes[4].trim()));
+                try {
+                    v.setEstado(EstadoVehiculo.valueOf(partes[5].trim()));
+                } catch (IllegalArgumentException e) {
+                    v.setEstado(EstadoVehiculo.ACTIVO);
+                }
+                model.getListaVehiculos().registrarVehiculo(v);
+            }
+            System.out.println("[CSV] Vehiculos cargados: " + model.getListaVehiculos().listarVehiculos().size());
+        } catch (IOException e) {
+            System.err.println("[CSV] Error cargando vehiculos: " + e.getMessage());
+        }
+    }
+
+    private static void guardarVehiculos(AppModel model) {
+        try (BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(
+                new FileOutputStream(ARCHIVO_VEHICULOS), StandardCharsets.UTF_8))) {
+            bw.write("placa;tipo;modelo;kilometraje;fechaMantenimiento;estado");
+            bw.newLine();
+            for (Vehiculo v : model.getListaVehiculos().listarVehiculos()) {
+                bw.write(String.join(SEPARADOR,
+                        v.getPlaca(),
+                        v.getTipo(),
+                        v.getModelo(),
+                        String.valueOf(v.getKilometraje()),
+                        DateUtils.format(v.getFechaMantenimiento()),
+                        v.getEstado().toString()));
+                bw.newLine();
+            }
+            System.out.println("[CSV] Vehiculos guardados: " + model.getListaVehiculos().listarVehiculos().size());
+        } catch (IOException e) {
+            System.err.println("[CSV] Error guardando vehiculos: " + e.getMessage());
         }
     }
 }

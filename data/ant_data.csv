@@ -1,0 +1,5 @@
+cedula;tipoLicencia;vigenciaLicencia;tieneAntecedentes
+1722222222;Tipo C;2030-05-15;false
+1733333333;Tipo B;2025-10-10;true
+1744444444;Tipo C;2021-01-01;false
+1755555555;Tipo E;2028-12-20;false

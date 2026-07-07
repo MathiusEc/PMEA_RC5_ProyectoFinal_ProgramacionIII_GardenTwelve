@@ -2,7 +2,9 @@ package com.gardentwelve.view.gui.admin;
 
 import com.gardentwelve.app.AppModel;
 import com.gardentwelve.model.EstadoRepartidor;
+import com.gardentwelve.model.EstadoVehiculo;
 import com.gardentwelve.model.Repartidor;
+import com.gardentwelve.model.Vehiculo;
 import com.gardentwelve.view.gui.components.EntityFormDialog;
 import com.gardentwelve.view.gui.components.ToastNotification;
 import com.gardentwelve.view.gui.theme.GardenTheme;
@@ -39,7 +41,7 @@ public class FlotaPanel extends JPanel {
         lblSection.setForeground(GardenTheme.COLOR_TEXTO_SECUNDARIO);
         contentPanel.add(lblSection, BorderLayout.NORTH);
 
-        tableModel = new DefaultTableModel(new String[]{"Cedula", "Repartidor", "Licencia", "Estado", "Ultima Actualizacion"}, 0);
+        tableModel = new DefaultTableModel(new String[]{"Cedula", "Repartidor", "Placa", "Modelo", "Km", "Mantenimiento", "Estado Vehiculo", "Estado Repartidor"}, 0);
         JTable table = createStyledTable(tableModel);
         JScrollPane scrollPane = new JScrollPane(table);
         scrollPane.getViewport().setBackground(GardenTheme.COLOR_FONDO_TARJETAS);
@@ -57,6 +59,14 @@ public class FlotaPanel extends JPanel {
         btnCambiarEstado.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
         btnCambiarEstado.addActionListener(e -> cambiarEstado(table.getSelectedRow()));
 
+        JButton btnEditarVehiculo = new JButton("Editar Vehiculo");
+        btnEditarVehiculo.setBackground(GardenTheme.COLOR_ALERTA);
+        btnEditarVehiculo.setForeground(GardenTheme.COLOR_FONDO_PRINCIPAL);
+        btnEditarVehiculo.setFont(GardenTheme.FONT_BOLD);
+        btnEditarVehiculo.setFocusPainted(false);
+        btnEditarVehiculo.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
+        btnEditarVehiculo.addActionListener(e -> editarVehiculo(table.getSelectedRow()));
+
         JButton btnRefrescar = new JButton("Refrescar");
         btnRefrescar.setBackground(GardenTheme.COLOR_FONDO_TARJETAS);
         btnRefrescar.setForeground(GardenTheme.COLOR_TEXTO_PRINCIPAL);
@@ -66,6 +76,7 @@ public class FlotaPanel extends JPanel {
         btnRefrescar.addActionListener(e -> actualizarTabla());
 
         btnPanel.add(btnCambiarEstado);
+        btnPanel.add(btnEditarVehiculo);
         btnPanel.add(btnRefrescar);
         contentPanel.add(btnPanel, BorderLayout.SOUTH);
 
@@ -106,6 +117,60 @@ public class FlotaPanel extends JPanel {
         }
     }
 
+    private void editarVehiculo(int fila) {
+        if (fila < 0) {
+            ToastNotification.mostrar(this, "Seleccione un repartidor", ToastNotification.Tipo.WARNING);
+            return;
+        }
+
+        String cedula = (String) tableModel.getValueAt(fila, 0);
+        Repartidor repartidor = model.getListaRepartidores().buscarPorCedula(cedula);
+        if (repartidor == null) return;
+
+        Vehiculo v = repartidor.getVehiculoAsignado();
+        
+        EntityFormDialog.FieldDef[] campos = {
+                new EntityFormDialog.FieldDef("Placa", EntityFormDialog.TipoCampo.TEXT, null),
+                new EntityFormDialog.FieldDef("Tipo", EntityFormDialog.TipoCampo.TEXT, null),
+                new EntityFormDialog.FieldDef("Modelo", EntityFormDialog.TipoCampo.TEXT, null),
+                new EntityFormDialog.FieldDef("Kilometraje", EntityFormDialog.TipoCampo.TEXT, null),
+                new EntityFormDialog.FieldDef("Estado Vehiculo", EntityFormDialog.TipoCampo.COMBO,
+                        new String[]{"ACTIVO", "INACTIVO", "EN_TALLER"})
+        };
+
+        java.util.Map<String, String> preCargar = new java.util.LinkedHashMap<>();
+        if (v != null) {
+            preCargar.put("Placa", v.getPlaca());
+            preCargar.put("Tipo", v.getTipo());
+            preCargar.put("Modelo", v.getModelo());
+            preCargar.put("Kilometraje", String.valueOf(v.getKilometraje()));
+            preCargar.put("Estado Vehiculo", v.getEstado().toString());
+        }
+
+        EntityFormDialog.Resultado r = EntityFormDialog.mostrar(this, "Asignar / Editar Vehiculo", campos, preCargar);
+        if (r != null && r.aceptado) {
+            try {
+                if (v == null) {
+                    v = new Vehiculo();
+                    model.getListaVehiculos().registrarVehiculo(v);
+                    repartidor.setVehiculoAsignado(v);
+                }
+                v.setPlaca(r.valores.get("Placa"));
+                v.setTipo(r.valores.get("Tipo"));
+                v.setModelo(r.valores.get("Modelo"));
+                v.setKilometraje(Double.parseDouble(r.valores.get("Kilometraje")));
+                v.setEstado(EstadoVehiculo.valueOf(r.valores.get("Estado Vehiculo")));
+                v.setFechaMantenimiento(java.time.LocalDateTime.now());
+
+                actualizarTabla();
+                model.guardarCSV();
+                ToastNotification.mostrar(this, "Vehiculo actualizado", ToastNotification.Tipo.SUCCESS);
+            } catch (Exception e) {
+                ToastNotification.mostrar(this, "Error en los datos ingresados", ToastNotification.Tipo.ERROR);
+            }
+        }
+    }
+
     private JTable createStyledTable(DefaultTableModel model) {
         JTable table = new JTable(model) {
             @Override
@@ -137,12 +202,16 @@ public class FlotaPanel extends JPanel {
     public void actualizarTabla() {
         tableModel.setRowCount(0);
         for (Repartidor r : model.getListaRepartidores().listarRepartidores()) {
+            Vehiculo v = r.getVehiculoAsignado();
             tableModel.addRow(new Object[]{
                     r.getCedula(),
                     r.getNombre() + " " + r.getApellido(),
-                    r.getLicencia(),
-                    r.getEstado().getDescripcion(),
-                    com.gardentwelve.model.util.DateUtils.format(r.getUltimaActualizacion())
+                    v != null ? v.getPlaca() : "N/A",
+                    v != null ? v.getModelo() : "N/A",
+                    v != null ? v.getKilometraje() : "N/A",
+                    v != null ? com.gardentwelve.model.util.DateUtils.format(v.getFechaMantenimiento()) : "N/A",
+                    v != null ? v.getEstado().toString() : "N/A",
+                    r.getEstado().getDescripcion()
             });
         }
     }

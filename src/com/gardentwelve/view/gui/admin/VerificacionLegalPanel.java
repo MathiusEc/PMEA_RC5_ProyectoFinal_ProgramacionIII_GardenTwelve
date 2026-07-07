@@ -1,6 +1,7 @@
 package com.gardentwelve.view.gui.admin;
 
 import com.gardentwelve.app.AppModel;
+import com.gardentwelve.controller.AntApiService;
 import com.gardentwelve.model.EstadoRepartidor;
 import com.gardentwelve.model.Repartidor;
 import com.gardentwelve.model.util.Validator;
@@ -104,12 +105,21 @@ public class VerificacionLegalPanel extends JPanel {
             Validator.validarCedula(cedula);
             Repartidor r = model.getListaRepartidores().buscarPorCedula(cedula);
             if (r != null) {
-                if (r.getEstado() == EstadoRepartidor.ACTIVO) {
-                    lblResultado.setText("Estado Legal: VIGENTE / SIN NOVEDAD");
-                    lblResultado.setForeground(GardenTheme.COLOR_VERDE_PRIMARIO);
+                AntApiService.AntData data = AntApiService.verificarConductor(cedula);
+                if (data != null) {
+                    if (data.tieneAntecedentes) {
+                        lblResultado.setText("Estado Legal: RECHAZADO (Antecedentes) / Licencia: " + data.tipoLicencia);
+                        lblResultado.setForeground(GardenTheme.COLOR_ROJO_ERROR);
+                    } else if (data.vigenciaLicencia.isBefore(java.time.LocalDate.now())) {
+                        lblResultado.setText("Estado Legal: CADUCADO / Licencia: " + data.tipoLicencia);
+                        lblResultado.setForeground(GardenTheme.COLOR_ALERTA);
+                    } else {
+                        lblResultado.setText("Estado Legal: VIGENTE / SIN NOVEDAD / Licencia: " + data.tipoLicencia);
+                        lblResultado.setForeground(GardenTheme.COLOR_VERDE_PRIMARIO);
+                    }
                 } else {
-                    lblResultado.setText("Estado Legal: " + r.getEstado().getDescripcion() + " / REQUIERE ATENCION");
-                    lblResultado.setForeground(GardenTheme.COLOR_ROJO_ERROR);
+                    lblResultado.setText("Sin registros en ANT, usando estado interno: " + r.getEstado().getDescripcion());
+                    lblResultado.setForeground(GardenTheme.COLOR_ALERTA);
                 }
             } else {
                 lblResultado.setText("Error: Repartidor no encontrado.");
@@ -152,12 +162,20 @@ public class VerificacionLegalPanel extends JPanel {
     public void actualizarTabla() {
         tableModel.setRowCount(0);
         for (Repartidor r : model.getListaRepartidores().listarRepartidores()) {
-            String estadoLegal = r.getEstado() == EstadoRepartidor.ACTIVO
-                    ? "VIGENTE" : r.getEstado().getDescripcion();
+            String estadoLegal = "N/A";
+            AntApiService.AntData data = AntApiService.verificarConductor(r.getCedula());
+            if (data != null) {
+                if (data.tieneAntecedentes) estadoLegal = "ANTECEDENTES";
+                else if (data.vigenciaLicencia.isBefore(java.time.LocalDate.now())) estadoLegal = "LICENCIA CADUCADA";
+                else estadoLegal = "VIGENTE";
+            } else {
+                estadoLegal = r.getEstado() == EstadoRepartidor.ACTIVO
+                        ? "VIGENTE (INTERNO)" : r.getEstado().getDescripcion();
+            }
             tableModel.addRow(new Object[]{
                     r.getCedula(),
                     r.getNombre() + " " + r.getApellido(),
-                    r.getLicencia(),
+                    data != null ? data.tipoLicencia : r.getLicencia(),
                     estadoLegal
             });
         }

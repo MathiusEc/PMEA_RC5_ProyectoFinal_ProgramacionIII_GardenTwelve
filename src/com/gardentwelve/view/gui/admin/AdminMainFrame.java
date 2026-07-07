@@ -12,6 +12,8 @@ import com.gardentwelve.view.gui.RutaPanel;
 import com.gardentwelve.view.gui.SidebarPanel;
 import com.gardentwelve.view.gui.ClientePanel;
 import com.gardentwelve.view.gui.theme.GardenTheme;
+import com.gardentwelve.app.Main;
+import javax.swing.JButton;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
@@ -173,7 +175,20 @@ public class AdminMainFrame extends JFrame {
                 BorderFactory.createEmptyBorder(4, 10, 4, 10)
         ));
 
+        JButton btnCerrarSesion = new JButton("Cerrar Sesion");
+        btnCerrarSesion.setBackground(GardenTheme.COLOR_ALERTA);
+        btnCerrarSesion.setForeground(GardenTheme.COLOR_FONDO_PRINCIPAL);
+        btnCerrarSesion.setFont(GardenTheme.FONT_BOLD);
+        btnCerrarSesion.setFocusPainted(false);
+        btnCerrarSesion.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        btnCerrarSesion.addActionListener(e -> {
+            model.guardarCSV();
+            dispose();
+            Main.mostrarLogin(model);
+        });
+
         rightPanel.add(lblGuardado);
+        rightPanel.add(btnCerrarSesion);
         rightPanel.add(rolLabel);
         headerPanel.add(rightPanel, BorderLayout.EAST);
 

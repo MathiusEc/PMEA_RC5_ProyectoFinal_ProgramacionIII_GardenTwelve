@@ -52,7 +52,7 @@ public class Main {
         SwingUtilities.invokeLater(() -> mostrarLogin(model));
     }
 
-    private static void mostrarLogin(AppModel model) {
+    public static void mostrarLogin(AppModel model) {
         JFrame loginFrame = new JFrame("GardenTwelve SIGL - Login");
         loginFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         loginFrame.setSize(new Dimension(600, 500));

@@ -10,6 +10,7 @@ public class GardenTheme {
     public static final Color COLOR_VERDE_PRIMARIO = Color.decode("#00D26A");
     public static final Color COLOR_VERDE_OSCURO = Color.decode("#092B1C");
     public static final Color COLOR_ROJO_ERROR = Color.decode("#FF4D4D");
+    public static final Color COLOR_ALERTA = Color.decode("#FFA500");
     public static final Color COLOR_TEXTO_PRINCIPAL = Color.decode("#FFFFFF");
     public static final Color COLOR_TEXTO_SECUNDARIO = Color.decode("#8A94A6");
     public static final Color COLOR_RUTA_INACTIVA = Color.decode("#2A3441");
